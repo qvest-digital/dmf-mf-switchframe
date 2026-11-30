@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0-rc.61](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.60...mxl-v1.0.0-rc.61) (2026-11-30)
+
+
+### Bug Fixes
+
+* **clip:** read negative ctts v0 offsets as signed ([#324](https://github.com/qvest-digital/dmf-mf-switchframe/issues/324)) ([821517c](https://github.com/qvest-digital/dmf-mf-switchframe/commit/821517cf7ec0af210a5b8030b4dd24a3a756b222))
+* **codec:** keep decoding HEVC after an IDR releases pictures ([#325](https://github.com/qvest-digital/dmf-mf-switchframe/issues/325)) ([3a0c856](https://github.com/qvest-digital/dmf-mf-switchframe/commit/3a0c856e4e9f4857d61a3615362ba7b6e9c7f1b9))
+
 ## [1.0.0-rc.60](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.59...mxl-v1.0.0-rc.60) (2026-11-27)
 
 
