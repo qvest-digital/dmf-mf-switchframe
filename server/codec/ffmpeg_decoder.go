@@ -11,6 +11,10 @@ package codec
 #include <string.h>
 #include <unistd.h>
 
+// FFDEC_MAX_PENDING bounds the pictures received ahead of their turn; an
+// IDR releases at most the decoded picture buffer, which HEVC caps at 16.
+#define FFDEC_MAX_PENDING 16
+
 // ffdec_t wraps an FFmpeg decoder context with its associated frames and packet.
 typedef struct {
 	AVCodecContext* ctx;
@@ -18,7 +22,54 @@ typedef struct {
 	AVFrame*        sw_frame;  // for HW→SW transfer
 	AVPacket*       pkt;
 	int             output_10bit_422;  // when 1, preserve 10-bit 422 output instead of downconverting
+	// Pictures received ahead of their turn, oldest first: see ffdec_send.
+	AVFrame*        pending[FFDEC_MAX_PENDING];
+	int             pending_n;
 } ffdec_t;
+
+// ffdec_next moves the next picture into h->frame: a pending one first,
+// as it was decoded before anything the decoder still holds.
+static int ffdec_next(ffdec_t* h) {
+	if (h->pending_n == 0) {
+		return avcodec_receive_frame(h->ctx, h->frame);
+	}
+	av_frame_move_ref(h->frame, h->pending[0]);
+	AVFrame* spare = h->pending[0];
+	h->pending_n--;
+	memmove(h->pending, h->pending + 1, h->pending_n * sizeof(AVFrame*));
+	h->pending[h->pending_n] = spare;
+	return 0;
+}
+
+// ffdec_send hands the decoder one packet, or end of stream for NULL.
+// FFmpeg's HEVC decoder outputs the pictures an IDR releases one per call
+// without taking the next packet, so the packet waiting in front of it
+// fills and the send is refused with EAGAIN until output is read. Reading
+// takes the waiting packet in and returns a picture or, while that one is
+// still being reordered, none; a picture is kept for ffdec_next. Failing
+// the send instead left every later packet refused for the rest of the
+// clip.
+static int ffdec_send(ffdec_t* h, const AVPacket* pkt) {
+	for (;;) {
+		int rc = avcodec_send_packet(h->ctx, pkt);
+		if (rc != AVERROR(EAGAIN)) {
+			return rc;
+		}
+		if (h->pending_n == FFDEC_MAX_PENDING) {
+			return rc;
+		}
+		AVFrame** slot = &h->pending[h->pending_n];
+		if (!*slot && !(*slot = av_frame_alloc())) {
+			return AVERROR(ENOMEM);
+		}
+		rc = avcodec_receive_frame(h->ctx, *slot);
+		if (rc == 0) {
+			h->pending_n++;
+		} else if (rc != AVERROR(EAGAIN)) {
+			return rc;
+		}
+	}
+}
 
 // Forward declaration.
 static int ffdec_open_codec(ffdec_t* h, void* hwDeviceCtx, int thread_count,
@@ -541,12 +592,12 @@ static int ffdec_decode(ffdec_t* h, unsigned char* data, int data_len,
 	h->pkt->data = data;
 	h->pkt->size = data_len;
 
-	int rc = avcodec_send_packet(h->ctx, h->pkt);
+	int rc = ffdec_send(h, h->pkt);
 	if (rc < 0) {
 		return -1; // send failed
 	}
 
-	rc = avcodec_receive_frame(h->ctx, h->frame);
+	rc = ffdec_next(h);
 	if (rc == AVERROR(EAGAIN)) {
 		return 1; // need more input
 	}
@@ -659,11 +710,15 @@ static void ffdec_flush(ffdec_t* h) {
 	if (h->ctx) {
 		avcodec_flush_buffers(h->ctx);
 	}
+	for (int i = 0; i < h->pending_n; i++) {
+		av_frame_unref(h->pending[i]);
+	}
+	h->pending_n = 0;
 }
 
 // ffdec_send_eos signals end-of-stream so remaining buffered frames can be drained.
 static int ffdec_send_eos(ffdec_t* h) {
-	return avcodec_send_packet(h->ctx, NULL);
+	return ffdec_send(h, NULL);
 }
 
 // ffdec_receive_only receives a decoded frame without sending new input.
@@ -678,7 +733,7 @@ static int ffdec_receive_only(ffdec_t* h, unsigned char* dst_buf, int dst_cap,
 	*out_width = 0;
 	*out_height = 0;
 
-	int rc = avcodec_receive_frame(h->ctx, h->frame);
+	int rc = ffdec_next(h);
 	if (rc == AVERROR(EAGAIN) || rc == AVERROR_EOF) {
 		return 1;
 	}
@@ -803,6 +858,10 @@ static void* ffdec_create_hw_device_ctx(const char* type_name) {
 
 // ffdec_close frees all decoder resources.
 static void ffdec_close(ffdec_t* h) {
+	for (int i = 0; i < FFDEC_MAX_PENDING; i++) {
+		av_frame_free(&h->pending[i]);
+	}
+	h->pending_n = 0;
 	if (h->pkt) {
 		av_packet_free(&h->pkt);
 	}
