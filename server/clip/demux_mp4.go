@@ -791,7 +791,10 @@ func buildCTSOffsets(ctts []mp4.CttsEntry, cttsVersion uint8, numSamples int) []
 	for _, entry := range ctts {
 		for i := uint32(0); i < entry.SampleCount && sampleIdx < numSamples; i++ {
 			if cttsVersion == 0 {
-				offsets[sampleIdx] = int64(entry.SampleOffsetV0)
+				// Signed despite the spec: QuickTime and FFmpeg write
+				// negative v0 offsets as two's complement, and no real
+				// offset reaches 2^31 ticks.
+				offsets[sampleIdx] = int64(int32(entry.SampleOffsetV0))
 			} else {
 				offsets[sampleIdx] = int64(entry.SampleOffsetV1)
 			}

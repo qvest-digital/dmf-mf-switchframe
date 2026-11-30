@@ -294,6 +294,19 @@ func TestReadVideoSamples_NegativeCTTSOffset(t *testing.T) {
 	assert.Equal(t, int64(-200), frames[0].pts)
 }
 
+func TestBuildCTSOffsets_V0NegativeOffset(t *testing.T) {
+	// ISO 14496-12 types the v0 offset unsigned, yet encoders (QuickTime,
+	// FFmpeg's mov muxer) write negative offsets into v0 boxes as two's
+	// complement. Read unsigned, -1024 at timescale 12288 puts a picture
+	// about 97 hours late and the clip's duration and frame rate with it.
+	ctts := []mp4.CttsEntry{
+		{SampleCount: 1, SampleOffsetV0: 1536},
+		{SampleCount: 1, SampleOffsetV0: uint32(0xFFFFFC00)}, // -1024
+		{SampleCount: 1, SampleOffsetV0: uint32(0xFFFFFE00)}, // -512
+	}
+	assert.Equal(t, []int64{1536, -1024, -512}, buildCTSOffsets(ctts, 0, 3))
+}
+
 // --- NALU length normalization edge case tests ---
 // These verify that normalizeNALULengthSize handles truncated data and
 // unsupported length sizes safely. The loop guard (pos+lengthSize <= len(data))
