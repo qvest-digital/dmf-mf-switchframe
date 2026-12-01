@@ -624,6 +624,16 @@ func (m *Manager) Play(playerID int, speed float64, loop bool) error {
 		return nil
 	}
 
+	// A clip that ended holds its last frame and plays no more, so play
+	// starts it again from the beginning.
+	if slot.player != nil && slot.player.State() == StateHolding {
+		m.mu.Unlock()
+		if err := m.Stop(playerID); err != nil && !errors.Is(err, ErrPlayerEmpty) {
+			return err
+		}
+		return m.Play(playerID, speed, loop)
+	}
+
 	// If already playing, return error.
 	if slot.player != nil {
 		m.mu.Unlock()
