@@ -875,6 +875,37 @@ func TestManagerSyncPlayerFromHolding(t *testing.T) {
 	assert.Equal(t, StateHolding, mgr.PlayerStates()[2].State)
 }
 
+// A clip that played to its end holds its last frame. Play on it starts it
+// again rather than answering that the player is busy, which an operator
+// looking at a still picture cannot make sense of.
+func TestManagerPlayFromHoldingRestarts(t *testing.T) {
+	mgr, store, dir := newTestManager(t)
+	defer mgr.Close()
+	c := addTestClip(t, store, dir)
+
+	require.NoError(t, mgr.Load(1, c.ID))
+	require.NoError(t, mgr.Play(1, 2.0, false))
+	waitPlayerState(t, mgr, 1, StateHolding)
+
+	require.NoError(t, mgr.Play(1, 2.0, false))
+	waitPlayerState(t, mgr, 1, StateHolding)
+}
+
+// A clip that is still running stays busy for a second play.
+func TestManagerPlayWhilePlayingIsBusy(t *testing.T) {
+	dir := t.TempDir()
+	store, err := NewStore(dir, 1<<30)
+	require.NoError(t, err)
+	mgr := NewManager(store, ManagerConfig{DemuxFunc: mockDemuxFunc(3)})
+	defer mgr.Close()
+	c := addTestClip(t, store, dir)
+
+	require.NoError(t, mgr.Load(1, c.ID))
+	require.NoError(t, mgr.Play(1, 0.25, true))
+	waitPlayerState(t, mgr, 1, StatePlaying)
+	assert.ErrorIs(t, mgr.Play(1, 0.25, true), ErrPlayerBusy)
+}
+
 // With two clips of the same name, the clip ID picks the right one, and a
 // slot already holding it is not reloaded.
 func TestManagerSyncPlayerPrefersClipID(t *testing.T) {
