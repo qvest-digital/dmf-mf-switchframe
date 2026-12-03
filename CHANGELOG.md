@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.0-rc.62](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.61...mxl-v1.0.0-rc.62) (2026-12-03)
+
+
+### Dependencies
+
+* **go-mxl:** update go-mxl to v1.1.0-rc.19 ([#339](https://github.com/qvest-digital/dmf-mf-switchframe/issues/339)) ([d181ed6](https://github.com/qvest-digital/dmf-mf-switchframe/commit/d181ed6b010c316eda044f9bf710811488305149))
+* **gomod:** bump x/crypto, x/net, x/text, x/image and go-jose ([#340](https://github.com/qvest-digital/dmf-mf-switchframe/issues/340)) ([d91e476](https://github.com/qvest-digital/dmf-mf-switchframe/commit/d91e47629358d70d8fc08da3434e9e863ba0dddd))
+
+
+### Continuous Integration
+
+* accept the two x/net findings while go.mod stays at go 1.25 ([#347](https://github.com/qvest-digital/dmf-mf-switchframe/issues/347)) ([5dfc08d](https://github.com/qvest-digital/dmf-mf-switchframe/commit/5dfc08dc471562deaa05ff6a866a281e4da52729))
+* attach an SBOM to the MXL images and gate on fixable CVEs ([#328](https://github.com/qvest-digital/dmf-mf-switchframe/issues/328)) ([61ee7d9](https://github.com/qvest-digital/dmf-mf-switchframe/commit/61ee7d999a498d9494815e536c2a2900485a4bce))
+* refresh the OS package layers once a day ([#349](https://github.com/qvest-digital/dmf-mf-switchframe/issues/349)) ([d152994](https://github.com/qvest-digital/dmf-mf-switchframe/commit/d152994bda046cd4450416d43eb0f19cba015bdf))
+* report image vulnerabilities without failing the build ([#350](https://github.com/qvest-digital/dmf-mf-switchframe/issues/350)) ([cc1c3b9](https://github.com/qvest-digital/dmf-mf-switchframe/commit/cc1c3b943480297c3ad27c3858601f96cc9b8370))
+
 ## [1.0.0-rc.61](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.60...mxl-v1.0.0-rc.61) (2026-11-30)
 
 
