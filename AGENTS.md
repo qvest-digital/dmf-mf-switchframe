@@ -1,12 +1,12 @@
 # dmf-mf-switchframe - working rules
 
-A fork of thiagopnts/switchframe that publishes it as container images with
+A fork of mattlamb99/switchframe that publishes it as container images with
 MXL input and output, for CPU and for CUDA. Everything upstream builds still
 builds the same way.
 
 ## Fork boundaries
 
-- `main` carries the fork. `upstream-main` tracks thiagopnts/switchframe
+- `main` carries the fork. `upstream-main` tracks mattlamb99/switchframe
   unmodified and is the base for merging upstream in.
 - The fork adds; it does not rewrite upstream logic. Keep each change small
   and in upstream's style, so it can go upstream as a pull request of its own
