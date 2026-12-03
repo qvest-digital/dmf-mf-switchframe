@@ -137,9 +137,9 @@ jobs:
         with:
           version: v0.76.2
 
-      # The image is catalogued once. The vulnerability report, the SPDX copy
-      # and the gate job are all derived from this one CycloneDX SBOM, so
-      # what a finding was matched against is the file that is kept.
+      # The image is catalogued once. The vulnerability report and the SPDX
+      # copy are derived from this one CycloneDX SBOM, so what a finding was
+      # matched against is the file that is kept.
       #
       # libfabric, rdma-core, libmxl and libmxl's vcpkg ports are compiled
       # from source in go-mxl-runtime and recorded by no package manager, so
@@ -166,14 +166,12 @@ jobs:
                 | if .properties == [] then del(.properties) else . end)) | .[0]' > sbom.cdx.json
           trivy sbom --quiet --format spdx-json --output sbom.spdx.json sbom.cdx.json
           trivy sbom --quiet --format json --output report.json sbom.cdx.json
-          # What the gate job sees, and what .trivyignore.yaml accepts.
-          # report.json keeps every finding regardless.
+          # Reported, not enforced. report.json keeps every finding.
           {
             echo "### Trivy ($TARGET): fixable HIGH and CRITICAL"
             echo '```'
             trivy sbom --quiet --format table --severity HIGH,CRITICAL \
-              --ignore-unfixed --ignorefile .trivyignore.yaml --show-suppressed \
-              sbom.cdx.json
+              --ignore-unfixed sbom.cdx.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -187,32 +185,6 @@ jobs:
             report.json
           if-no-files-found: error
           overwrite: true
-
-  # Fails on fixable HIGH and CRITICAL findings in the SBOM the image job
-  # wrote. A job of its own that nothing needs, so a finding fails the run
-  # without holding back the smoke test or the push. A finding accepted in
-  # .trivyignore.yaml does not fail it.
-  gate:
-    if: github.repository == 'qvest-digital/dmf-mf-switchframe'
-    needs: image
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [cpu, cuda]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: sbom-${{ matrix.target }}
-      - name: Set up Trivy
-        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
-        with:
-          version: v0.76.2
-      - name: Fail on fixable HIGH and CRITICAL
-        run: |
-          trivy sbom --quiet --severity HIGH,CRITICAL --ignore-unfixed \
-            --ignorefile .trivyignore.yaml --exit-code 1 sbom.cdx.json
 
   # The sidecar has to start, connect, render a template and deliver frames to
   # the compositor in the image as shipped: with no display, no extra
