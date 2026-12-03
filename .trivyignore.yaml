@@ -12,10 +12,14 @@ vulnerabilities:
   - id: CVE-2026-78661
     purls:
       - "pkg:golang/golang.org/x/net@v0.58.0"
-    expired_at: 2026-12-07
-    statement: Fixed only in x/net releases that require Go 1.26.
+    expired_at: 2027-01-04
+    statement: >-
+      Fixed only in golang.org/x/net v0.60.0 and later, which require
+      go 1.26. server/go.mod stays at go 1.25 to match upstream.
   - id: CVE-2026-78669
     purls:
       - "pkg:golang/golang.org/x/net@v0.58.0"
-    expired_at: 2026-12-07
-    statement: Fixed only in x/net releases that require Go 1.26.
+    expired_at: 2027-01-04
+    statement: >-
+      Fixed only in golang.org/x/net v0.60.0 and later, which require
+      go 1.26. server/go.mod stays at go 1.25 to match upstream.
