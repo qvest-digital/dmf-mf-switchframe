@@ -27,7 +27,7 @@ RUN npm run build
 FROM nvidia/cuda:12.6.3-cudnn-devel-ubuntu24.04 AS builder
 
 ARG GPU_ARCH=sm_89
-ARG GO_VERSION=1.25.0
+ARG GO_VERSION=1.26.0
 ARG WHISPER_CPP_VERSION=v1.7.5
 ARG ONNXRUNTIME_VERSION=1.21.1
 

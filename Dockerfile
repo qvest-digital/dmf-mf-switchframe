@@ -7,7 +7,7 @@ COPY ui/ ./
 RUN npm run build
 
 # Stage 2: Build Go
-FROM golang:1.25-bookworm AS go-builder
+FROM golang:1.26-bookworm AS go-builder
 
 # Install cgo dependencies (FFmpeg + fdk-aac for audio)
 # fdk-aac is in Debian non-free
