@@ -29,15 +29,19 @@ func Encode(msg *Message) ([]byte, error) {
 		opsData = append(opsData, opBytes...)
 	}
 
-	// MOM fields after messageSize: protocolVersion(1) + AS_index(1) +
-	// message_number(1) + DPI_PID_index(2) + SCTE35_protocol_version(1) +
-	// timestamp(1) + num_ops(1) = 8 bytes.
-	// messageSize counts the remaining bytes after itself (excludes its own 2 bytes).
-	const fieldsAfterMsgSize = 8
-	messageSize := uint16(fieldsAfterMsgSize + len(opsData))
+	// MOM header: OpID(2) + messageSize(2) + protocolVersion(1) +
+	// AS_index(1) + message_number(1) + DPI_PID_index(2) +
+	// SCTE35_protocol_version(1) + timestamp(1) + num_ops(1) = 12 bytes.
+	// Per SCTE 104, messageSize is the size of the entire message,
+	// header included.
+	const momHeaderSize = 12
+	total := momHeaderSize + len(opsData)
+	if total > 0xFFFF {
+		return nil, fmt.Errorf("scte104: message of %d bytes exceeds messageSize", total)
+	}
+	messageSize := uint16(total)
 
-	// Total wire size: OpID(2) + messageSize(2) + fieldsAfterMsgSize + ops
-	buf := make([]byte, 2+2+int(messageSize))
+	buf := make([]byte, total)
 
 	// OpID = 0xFFFF (MOM)
 	binary.BigEndian.PutUint16(buf[0:2], OpMultipleOperationMessage)
