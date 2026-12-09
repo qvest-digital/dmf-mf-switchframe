@@ -97,7 +97,7 @@ func decodeSOM(opID uint16, payload []byte) (*Message, error) {
 //
 // MOM wire format after OpID:
 //
-//	messageSize          uint16  (total bytes remaining including this field)
+//	messageSize          uint16  (size of the entire message, opID included)
 //	protocolVersion      uint8
 //	AS_index             uint8
 //	message_number       uint8
@@ -121,15 +121,10 @@ func decodeMOM(data []byte) (*Message, error) {
 		return nil, fmt.Errorf("%w: MOM header requires at least 9 bytes, got %d", ErrTooShort, len(data))
 	}
 
-	// Use messageSize to bound the operation loop when it matches a known convention.
-	messageSize := int(binary.BigEndian.Uint16(data[0:2]))
+	// Operations are read to the end of the payload, not to messageSize:
+	// senders disagree on what the field counts, and earlier releases of
+	// Encode wrote it four bytes short of the whole message.
 	endOffset := len(data)
-	if messageSize == len(data)-2 {
-		endOffset = messageSize + 2 // spec convention: counts bytes after messageSize field
-	} else if messageSize == len(data) {
-		endOffset = messageSize // legacy convention: counts total
-	}
-	// Otherwise endOffset stays at len(data) for robustness.
 
 	msg := &Message{
 		ProtocolVersion: data[2],
