@@ -8,7 +8,7 @@
 # Every reader and writer of one MXL domain has to link the same libmxl, so
 # GO_MXL_TAG is the libmxl the rest of the domain runs, not a free choice.
 # renovate: datasource=docker depName=ghcr.io/qvest-digital/go-mxl-builder
-ARG GO_MXL_TAG=1.1.0-rc.19
+ARG GO_MXL_TAG=1.1.0-rc.21
 
 # CUDA from NVIDIA's Debian 13 repository, the release of the go-mxl images.
 # 13.2 is the newest the 595 driver branch runs without the forward
@@ -58,6 +58,9 @@ RUN curl -fsSLo /tmp/cef.tar.bz2 \
  && rm -f /opt/cef/Release/chrome-sandbox \
  && find /opt/cef/Resources/locales -type f ! -name en-US.pak -delete \
  && strip --strip-unneeded /opt/cef/Release/*.so*
+# CEF's own license and the credits of the Chromium code it contains. The
+# runtime stage copies only Release/ and Resources/, so these would be lost.
+RUN install -D -t /out/licenses/cef /opt/cef/LICENSE.txt /opt/cef/CREDITS.html
 # Only what CMakeLists.txt reads, so a template edit does not recompile the
 # sidecar. The test sources are among it: the test targets are configured
 # beside the binary, though only the binary is built.
@@ -85,6 +88,7 @@ RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.li
  && rm -rf /var/lib/apt/lists/*
 ENV CGO_ENABLED=1
 WORKDIR /src/server
+COPY scripts/save-go-licenses.sh /usr/local/bin/
 COPY server/go.mod server/go.sum ./
 # go.mod replaces a module with this directory, which go mod download reads.
 COPY server/third_party/ ./third_party/
@@ -109,7 +113,9 @@ COPY server/ ./
 
 FROM build-base AS build-cpu
 COPY --from=ui /app/ui/build ./cmd/switchframe/ui
-RUN go build -tags "embed_ui mxl" -o /out/switchframe ./cmd/switchframe
+RUN go build -tags "embed_ui mxl" -o /out/switchframe ./cmd/switchframe \
+ && save-go-licenses.sh /out/licenses /out/switchframe \
+ && install -D "$(go env GOROOT)/LICENSE" /out/licenses/go/LICENSE
 
 FROM toolchain-cuda AS build-cuda
 ARG CUDA_GENCODE
@@ -123,7 +129,9 @@ RUN make -C gpu/cuda ARCH="${CUDA_GENCODE}" all
 # theirs is used, so the runtime stage does not carry them.
 RUN CGO_CFLAGS="-I/usr/local/cuda/targets/x86_64-linux/include" \
     CGO_LDFLAGS="-L/usr/local/cuda/lib64/stubs" \
-    go build -tags "embed_ui mxl cuda" -o /out/switchframe ./cmd/switchframe
+    go build -tags "embed_ui mxl cuda" -o /out/switchframe ./cmd/switchframe \
+ && save-go-licenses.sh /out/licenses /out/switchframe \
+ && install -D "$(go env GOROOT)/LICENSE" /out/licenses/go/LICENSE
 
 # ---------- runtime ----------
 FROM ghcr.io/qvest-digital/go-mxl-runtime:${GO_MXL_TAG} AS runtime-base
@@ -138,11 +146,13 @@ RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.li
       ${CEF_LIBS} fonts-dejavu-core fonts-liberation \
  && rm -rf /var/lib/apt/lists/*
 COPY LICENSE /usr/share/doc/switchframe/LICENSE
+COPY server/graphics/textrender/fonts/OFL.txt /usr/share/licenses/inter/OFL.txt
 # The engine looks for switchframe-cef beside its own binary; the sidecar
 # finds libcef.so and its resources beside the link's target. The CEF
 # distribution changes only with CEF_VERSION, so it sits below the CUDA
 # layers; the sidecar binary and the templates go in the last stages.
 COPY --from=cef /opt/cef/Release/ /opt/cef/Resources/ /opt/switchframe-cef/bin/
+COPY --from=cef /out/licenses/ /usr/share/licenses/
 RUN ln -s /opt/switchframe-cef/bin/switchframe-cef /usr/local/bin/switchframe-cef
 EXPOSE 8080/udp 8080/tcp 9090/tcp
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
@@ -156,6 +166,8 @@ FROM runtime-base AS cpu
 COPY --from=cef /out/switchframe-cef /opt/switchframe-cef/bin/
 COPY cef-sidecar/demo-templates/ /opt/switchframe-cef/demo-templates/
 COPY --from=build-cpu /out/switchframe /usr/local/bin/switchframe
+COPY --from=build-cpu /out/licenses/ /usr/share/licenses/
+COPY --from=ui /app/ui/build/THIRD_PARTY_LICENSES.txt /app/ui/static/fonts/OFL-*.txt /usr/share/licenses/switchframe-ui/
 
 FROM runtime-base AS cuda
 ARG CUDA_VERSION
@@ -172,3 +184,5 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
 COPY --from=cef /out/switchframe-cef /opt/switchframe-cef/bin/
 COPY cef-sidecar/demo-templates/ /opt/switchframe-cef/demo-templates/
 COPY --from=build-cuda /out/switchframe /usr/local/bin/switchframe
+COPY --from=build-cuda /out/licenses/ /usr/share/licenses/
+COPY --from=ui /app/ui/build/THIRD_PARTY_LICENSES.txt /app/ui/static/fonts/OFL-*.txt /usr/share/licenses/switchframe-ui/

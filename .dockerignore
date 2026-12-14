@@ -1,6 +1,6 @@
 .git
 bin/
-node_modules/
+**/node_modules/
 server/bin
 server/test-results/
 ui/build

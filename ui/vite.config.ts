@@ -1,6 +1,22 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
+import license from 'rollup-plugin-license';
 import { defineConfig, type Plugin } from 'vitest/config';
+
+/**
+ * Writes the license texts of the npm packages bundled into the client build.
+ * The file goes to the client output, which the static adapter copies to build/.
+ */
+function thirdPartyLicenses(): Plugin {
+	return {
+		...license({
+			thirdParty: {
+				output: '.svelte-kit/output/client/THIRD_PARTY_LICENSES.txt',
+			},
+		}),
+		apply: (config, env) => env.command === 'build' && !config.build?.ssr,
+	};
+}
 
 /** Vite plugin that enables cross-origin isolation for SharedArrayBuffer. */
 function crossOriginIsolation(): Plugin {
@@ -17,7 +33,7 @@ function crossOriginIsolation(): Plugin {
 }
 
 export default defineConfig({
-	plugins: [crossOriginIsolation(), sveltekit(), svelteTesting()],
+	plugins: [crossOriginIsolation(), sveltekit(), svelteTesting(), thirdPartyLicenses()],
 	build: {
 		rollupOptions: {
 			output: {
