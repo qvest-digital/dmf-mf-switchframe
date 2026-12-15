@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.0.0-rc.63](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.62...mxl-v1.0.0-rc.63) (2026-12-15)
+
+
+### Build System
+
+* **deps-dev:** bump fast-uri from 3.1.0 to 3.1.9 in /ui ([#91](https://github.com/qvest-digital/dmf-mf-switchframe/issues/91)) ([33c1ed9](https://github.com/qvest-digital/dmf-mf-switchframe/commit/33c1ed9d1b929f15dfa50eb428711f9e9050affb))
+* **deps-dev:** bump postcss from 8.5.6 to 8.5.35 in /server/third_party/prism/web ([#335](https://github.com/qvest-digital/dmf-mf-switchframe/issues/335)) ([864c76c](https://github.com/qvest-digital/dmf-mf-switchframe/commit/864c76cdad690666d4b2ca9dfed47900f1387d0a))
+* **deps-dev:** bump postcss in /server/third_party/prism/web ([864c76c](https://github.com/qvest-digital/dmf-mf-switchframe/commit/864c76cdad690666d4b2ca9dfed47900f1387d0a))
+* **deps-dev:** bump rollup from 4.58.0 to 4.71.0 in /server/third_party/prism/web ([#337](https://github.com/qvest-digital/dmf-mf-switchframe/issues/337)) ([b1346b4](https://github.com/qvest-digital/dmf-mf-switchframe/commit/b1346b47e38d5fd3ab616ccc04324aaa135f5c75))
+* **deps-dev:** bump rollup in /server/third_party/prism/web ([b1346b4](https://github.com/qvest-digital/dmf-mf-switchframe/commit/b1346b47e38d5fd3ab616ccc04324aaa135f5c75))
+* **deps-dev:** bump svelte from 5.53.7 to 5.61.0 in /ui ([#346](https://github.com/qvest-digital/dmf-mf-switchframe/issues/346)) ([2e917fc](https://github.com/qvest-digital/dmf-mf-switchframe/commit/2e917fc44df5d6ee76363784b84287ae598ae058))
+* **deps:** bump @vitest/mocker and vitest in /ui ([#334](https://github.com/qvest-digital/dmf-mf-switchframe/issues/334)) ([9711b91](https://github.com/qvest-digital/dmf-mf-switchframe/commit/9711b9115579613c859f9cea077e459de356da66))
+* **deps:** bump github.com/quic-go/quic-go from 0.59.0 to 0.59.1 in /server ([#343](https://github.com/qvest-digital/dmf-mf-switchframe/issues/343)) ([96f6ef3](https://github.com/qvest-digital/dmf-mf-switchframe/commit/96f6ef3a99425578a8cd3ff57e289b18e2e249d3))
+* **deps:** bump github.com/quic-go/quic-go in /server ([96f6ef3](https://github.com/qvest-digital/dmf-mf-switchframe/commit/96f6ef3a99425578a8cd3ff57e289b18e2e249d3))
+* **deps:** bump github.com/quic-go/webtransport-go from 0.10.0 to 0.11.1 in /server ([#342](https://github.com/qvest-digital/dmf-mf-switchframe/issues/342)) ([fac70a1](https://github.com/qvest-digital/dmf-mf-switchframe/commit/fac70a12b63b7b3c403f0927db83c78fd2a88b35))
+* **deps:** bump github.com/quic-go/webtransport-go in /server ([fac70a1](https://github.com/qvest-digital/dmf-mf-switchframe/commit/fac70a12b63b7b3c403f0927db83c78fd2a88b35))
+* **deps:** bump undici from 7.24.3 to 7.30.1 in /ui ([#93](https://github.com/qvest-digital/dmf-mf-switchframe/issues/93)) ([9345a62](https://github.com/qvest-digital/dmf-mf-switchframe/commit/9345a62f7efa9a71a5f6bd0203429c883ed13c90))
+
+
+### Continuous Integration
+
+* drop the macOS test job ([#357](https://github.com/qvest-digital/dmf-mf-switchframe/issues/357)) ([26cd985](https://github.com/qvest-digital/dmf-mf-switchframe/commit/26cd985d35a6d0a5127f9c3448caa877d362dfa7))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @sveltejs/adapter-static from 3.0.10 to 3.0.11 in /ui ([#236](https://github.com/qvest-digital/dmf-mf-switchframe/issues/236)) ([ae67b4e](https://github.com/qvest-digital/dmf-mf-switchframe/commit/ae67b4e8b43b4e7f8517505d553d4f25adcf9f2e))
+* **deps-dev:** bump @sveltejs/adapter-static in /ui ([ae67b4e](https://github.com/qvest-digital/dmf-mf-switchframe/commit/ae67b4e8b43b4e7f8517505d553d4f25adcf9f2e))
+* **deps-dev:** bump brace-expansion from 1.1.13 to 1.1.22 in /ui ([#338](https://github.com/qvest-digital/dmf-mf-switchframe/issues/338)) ([c2f2e1e](https://github.com/qvest-digital/dmf-mf-switchframe/commit/c2f2e1ebe9cfd42547226e55042ec3f5c3bfbf43))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /ui ([#331](https://github.com/qvest-digital/dmf-mf-switchframe/issues/331)) ([12c2d3f](https://github.com/qvest-digital/dmf-mf-switchframe/commit/12c2d3fb473abd1c4c9ab832adb148462f5aa040))
+* **deps-dev:** bump nanoid from 3.3.11 to 3.3.20 in /server/third_party/prism/web ([#330](https://github.com/qvest-digital/dmf-mf-switchframe/issues/330)) ([543fa19](https://github.com/qvest-digital/dmf-mf-switchframe/commit/543fa19c16d14033f10db45bf0718b232a6c185d))
+* **deps-dev:** bump nanoid from 3.3.11 to 3.3.20 in /ui ([#344](https://github.com/qvest-digital/dmf-mf-switchframe/issues/344)) ([6bce8f3](https://github.com/qvest-digital/dmf-mf-switchframe/commit/6bce8f396693800078d86f491af03afc24f20d31))
+* **deps-dev:** bump nanoid in /server/third_party/prism/web ([543fa19](https://github.com/qvest-digital/dmf-mf-switchframe/commit/543fa19c16d14033f10db45bf0718b232a6c185d))
+* **deps-dev:** bump postcss from 8.5.8 to 8.5.34 in /ui ([#345](https://github.com/qvest-digital/dmf-mf-switchframe/issues/345)) ([178a973](https://github.com/qvest-digital/dmf-mf-switchframe/commit/178a973e32233c7525727163c868dfd592c8e763))
+* **deps-dev:** bump source-map-js from 1.2.1 to 1.3.0 in /server/third_party/prism/web ([#333](https://github.com/qvest-digital/dmf-mf-switchframe/issues/333)) ([9029de2](https://github.com/qvest-digital/dmf-mf-switchframe/commit/9029de227a3136221ba8f0904fdf0a653fe37130))
+* **deps-dev:** bump source-map-js in /server/third_party/prism/web ([9029de2](https://github.com/qvest-digital/dmf-mf-switchframe/commit/9029de227a3136221ba8f0904fdf0a653fe37130))
+* **deps-dev:** bump vite from 6.4.1 to 6.4.5 in /server/third_party/prism/web ([#336](https://github.com/qvest-digital/dmf-mf-switchframe/issues/336)) ([e9e7afc](https://github.com/qvest-digital/dmf-mf-switchframe/commit/e9e7afc6ed38b8cf85f3dd7bee65f6c72687c428))
+* **deps-dev:** bump vite from 7.3.2 to 7.3.7 in /ui ([#3](https://github.com/qvest-digital/dmf-mf-switchframe/issues/3)) ([e468bc0](https://github.com/qvest-digital/dmf-mf-switchframe/commit/e468bc0b75a3595c3c7cdb973b3c238c4c2011c4))
+* **deps-dev:** bump vite in /server/third_party/prism/web ([e9e7afc](https://github.com/qvest-digital/dmf-mf-switchframe/commit/e9e7afc6ed38b8cf85f3dd7bee65f6c72687c428))
+* **deps:** bump github.com/go-jose/go-jose/v4 from 4.1.4 to 4.1.6 in /server ([#171](https://github.com/qvest-digital/dmf-mf-switchframe/issues/171)) ([1a45b80](https://github.com/qvest-digital/dmf-mf-switchframe/commit/1a45b809edbf837d3d6affd446ada079d05d4db3))
+* **deps:** bump github.com/go-jose/go-jose/v4 in /server ([1a45b80](https://github.com/qvest-digital/dmf-mf-switchframe/commit/1a45b809edbf837d3d6affd446ada079d05d4db3))
+
 ## [1.0.0-rc.62](https://github.com/qvest-digital/dmf-mf-switchframe/compare/mxl-v1.0.0-rc.61...mxl-v1.0.0-rc.62) (2026-12-14)
 
 
