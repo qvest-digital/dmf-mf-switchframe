@@ -84,7 +84,7 @@ func TestWriter_DataGrainPerVideoGrain(t *testing.T) {
 // the reader would count the grain as missing otherwise.
 func TestWriter_DataGrainForRepeatedPicture(t *testing.T) {
 	w, video, data := dataWriter(t)
-	w.WriteVideo(frameYUV(16), 12, 2, clock.TAINow())
+	w.WriteVideo(frameYUV(16), 12, 2, clock.NowPTS())
 	vg := waitGrains(t, video, 4)
 	if len(vg) < 4 {
 		t.Fatalf("%d video grains, want repeats", len(vg))
