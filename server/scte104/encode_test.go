@@ -435,20 +435,27 @@ func TestEncode_SegmentationDescriptor_DeliveryRestrictions_RoundTrip(t *testing
 	require.Equal(t, uint8(3), sd.DeviceRestrictions)
 }
 
-func TestEncode_MessageSize_ExcludesSelf(t *testing.T) {
-	msg := &Message{
-		Operations: []Operation{
-			{OpID: OpSpliceNull},
-		},
-	}
+// Downstream decoders bound the message by messageSize, which SCTE 104 defines
+// as the size of the entire message; a short value cuts off the last operation.
+func TestEncode_MessageSizeIsWholeMessage(t *testing.T) {
+	msg := &Message{Operations: []Operation{
+		{OpID: OpSpliceNull},
+		{OpID: OpTimeSignalRequest, Data: &TimeSignalRequestData{PreRollTime: 2000}},
+	}}
 
 	data, err := Encode(msg)
 	require.NoError(t, err)
+	require.Equal(t, len(data), int(binary.BigEndian.Uint16(data[2:4])))
+}
 
-	// Wire: OpID(2) + messageSize(2) + fields(8) + ops
-	// messageSize should equal total - 4 (excludes OpID + messageSize itself).
-	require.True(t, len(data) >= 4, "encoded data too short: %d", len(data))
-	messageSize := binary.BigEndian.Uint16(data[2:4])
-	expectedSize := uint16(len(data) - 4) // everything after messageSize
-	require.Equal(t, expectedSize, messageSize)
+// Earlier releases wrote messageSize four bytes short; their messages still decode.
+func TestDecode_MessageSizeShortOfWholeMessage(t *testing.T) {
+	data, err := Encode(&Message{Operations: []Operation{{OpID: OpSpliceNull}}})
+	require.NoError(t, err)
+	binary.BigEndian.PutUint16(data[2:4], uint16(len(data)-4))
+
+	decoded, err := Decode(data)
+	require.NoError(t, err)
+	require.Len(t, decoded.Operations, 1)
+	require.Equal(t, OpSpliceNull, decoded.Operations[0].OpID)
 }
