@@ -2,7 +2,7 @@
 	import '../app.css';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
-	import { version } from '$app/environment';
+	import { version } from '$app/env';
 	import { tabStorage, watchStaleBundle } from '$lib/util/stale-bundle';
 
 	interface Props {

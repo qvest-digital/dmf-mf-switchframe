@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { operatorRegisterWithInvite, setAuthToken } from '$lib/api/switch-api';
@@ -12,8 +12,8 @@
 		v: 'Viewer',
 	};
 
-	const role = $derived($page.params.role);
-	const token = $derived($page.params.token);
+	const role = $derived(page.params.role);
+	const token = $derived(page.params.token);
 	const roleName = $derived(role ? roleNames[role] || 'Viewer' : 'Viewer');
 
 	let name = $state('');

@@ -3,7 +3,7 @@ import { render } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { tokenRefusedBy, tokenReplaced } from '$lib/api/auth-gate';
 
-vi.mock('$app/environment', () => ({ version: 'loaded-build', browser: true, dev: false, building: false }));
+vi.mock('$app/env', () => ({ version: 'loaded-build', browser: true, dev: false, building: false }));
 vi.mock('$lib/util/activity', () => ({ idleForMs: () => 10 * 60_000, hiddenForMs: () => 0, reloadWouldLoseWork: () => false, trackChange: () => () => {}, holdReload: () => () => {} }));
 
 import Layout from './+layout.svelte';
