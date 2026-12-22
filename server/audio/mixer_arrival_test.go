@@ -21,14 +21,14 @@ func TestIngestFrameStampsDecodedAudioWithItsArrival(t *testing.T) {
 	var elapsed uint64 // samples since base
 	clock.SetTAISource(func() int64 { return clock.IndexToTimestamp(rate48k, base+elapsed) })
 	t.Cleanup(func() { clock.SetTAISource(nil) })
-	enc, err := NewFDKEncoder(48000, 2)
+	enc, err := NewAACEncoder(48000, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = enc.Close() }()
 	m := NewMixer(MixerConfig{
 		SampleRate: 48000, Channels: 2,
-		DecoderFactory: func(sr, ch int) (Decoder, error) { return NewFDKDecoder(sr, ch) },
+		DecoderFactory: func(sr, ch int) (Decoder, error) { return NewAACDecoder(sr, ch) },
 	})
 	defer func() { _ = m.Close() }()
 	m.AddChannel("cam1")

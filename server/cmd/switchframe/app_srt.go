@@ -1336,7 +1336,7 @@ func (a *App) relaySRTAudio(rc *srtRelayContext, jobs <-chan srtAudioJob) {
 	)
 	for job := range jobs {
 		if audioEncoder == nil {
-			enc, err := audio.NewFDKEncoder(job.sampleRate, job.channels)
+			enc, err := audio.NewAACEncoder(job.sampleRate, job.channels)
 			if err != nil {
 				slog.Error("srt: audio encoder init failed", "key", rc.key, "error", err)
 				continue

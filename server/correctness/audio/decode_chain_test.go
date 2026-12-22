@@ -32,16 +32,17 @@ func TestAACEncodeDecodeRoundTrip(t *testing.T) {
 	)
 
 	// Create encoder and decoder.
-	enc, err := audio.NewFDKEncoder(sampleRate, channels)
-	require.NoError(t, err, "failed to create FDK encoder")
+	enc, err := audio.NewAACEncoder(sampleRate, channels)
+	require.NoError(t, err, "failed to create AAC encoder")
 	defer enc.Close()
 
-	dec, err := audio.NewFDKDecoder(sampleRate, channels)
-	require.NoError(t, err, "failed to create FDK decoder")
+	dec, err := audio.NewAACDecoder(sampleRate, channels)
+	require.NoError(t, err, "failed to create AAC decoder")
 	defer dec.Close()
 
 	// Generate 1kHz sine wave and encode/decode frame-by-frame.
-	// This preserves alignment between input and output arrays.
+	// Every frame contributes to both arrays, so the output lags the input by
+	// exactly the codec delay.
 	amplitude := math.Pow(10.0, levelDBFS/20.0)
 	var allInput []float32
 	var allOutput []float32
@@ -81,11 +82,13 @@ func TestAACEncodeDecodeRoundTrip(t *testing.T) {
 	skipSamples := 5 * frameSize * channels
 	require.Greater(t, len(allInput), skipSamples, "need more frames than skip region")
 
+	offset := (enc.Delay() + dec.OutputDelay()) * channels
+
 	var signalPower, noisePower float64
 	measured := 0
-	for i := skipSamples; i < len(allInput); i++ {
+	for i := skipSamples; i+offset < len(allOutput); i++ {
 		sig := float64(allInput[i])
-		noise := float64(allOutput[i]) - sig
+		noise := float64(allOutput[i+offset]) - sig
 		signalPower += sig * sig
 		noisePower += noise * noise
 		measured++
@@ -128,7 +131,7 @@ func TestAACDecodeChainSampleRate(t *testing.T) {
 	t.Logf("MEASURE: generated %d samples at %d Hz", len(original), srcRate)
 
 	// Encode at 44100 Hz.
-	enc, err := audio.NewFDKEncoder(srcRate, channels)
+	enc, err := audio.NewAACEncoder(srcRate, channels)
 	require.NoError(t, err)
 	defer enc.Close()
 
@@ -143,7 +146,7 @@ func TestAACDecodeChainSampleRate(t *testing.T) {
 	t.Logf("MEASURE: encoded %d AAC frames at %d Hz", len(aacFrames), srcRate)
 
 	// Decode at 44100 Hz.
-	dec, err := audio.NewFDKDecoder(srcRate, channels)
+	dec, err := audio.NewAACDecoder(srcRate, channels)
 	require.NoError(t, err)
 	defer dec.Close()
 
@@ -279,7 +282,7 @@ func TestMixerIngestAACFrame(t *testing.T) {
 	}
 
 	// Encode to AAC.
-	enc, err := audio.NewFDKEncoder(sampleRate, channels)
+	enc, err := audio.NewAACEncoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer enc.Close()
 
@@ -295,7 +298,7 @@ func TestMixerIngestAACFrame(t *testing.T) {
 	t.Logf("MEASURE: prepared %d AAC frames for mixer ingest", len(aacFrames))
 
 	decoderFactory := func(sr, ch int) (audio.Decoder, error) {
-		return audio.NewFDKDecoder(sr, ch)
+		return audio.NewAACDecoder(sr, ch)
 	}
 
 	mixer := audio.NewMixer(audio.MixerConfig{
@@ -372,7 +375,7 @@ func TestAACFrameBoundaryAlignment(t *testing.T) {
 			float64(frameSize)/float64(sampleRate))
 		require.Equal(t, frameSize, len(sine))
 
-		enc, err := audio.NewFDKEncoder(sampleRate, channels)
+		enc, err := audio.NewAACEncoder(sampleRate, channels)
 		require.NoError(t, err)
 		defer enc.Close()
 
@@ -390,7 +393,7 @@ func TestAACFrameBoundaryAlignment(t *testing.T) {
 		}
 
 		// Decode back.
-		dec, err := audio.NewFDKDecoder(sampleRate, channels)
+		dec, err := audio.NewAACDecoder(sampleRate, channels)
 		require.NoError(t, err)
 		defer dec.Close()
 
@@ -411,7 +414,7 @@ func TestAACFrameBoundaryAlignment(t *testing.T) {
 			1023.0/float64(sampleRate))
 		require.Equal(t, 1023, len(sine))
 
-		enc, err := audio.NewFDKEncoder(sampleRate, channels)
+		enc, err := audio.NewAACEncoder(sampleRate, channels)
 		require.NoError(t, err)
 		defer enc.Close()
 
@@ -428,7 +431,7 @@ func TestAACFrameBoundaryAlignment(t *testing.T) {
 			1025.0/float64(sampleRate))
 		require.Equal(t, 1025, len(sine))
 
-		enc, err := audio.NewFDKEncoder(sampleRate, channels)
+		enc, err := audio.NewAACEncoder(sampleRate, channels)
 		require.NoError(t, err)
 		defer enc.Close()
 
@@ -468,7 +471,7 @@ func TestAACEncoderDecoderConsistency(t *testing.T) {
 
 	for run := 0; run < numRuns; run++ {
 		// Fresh encoder.
-		enc, err := audio.NewFDKEncoder(sampleRate, channels)
+		enc, err := audio.NewAACEncoder(sampleRate, channels)
 		require.NoError(t, err)
 
 		var aacFrames [][]byte
@@ -484,7 +487,7 @@ func TestAACEncoderDecoderConsistency(t *testing.T) {
 		enc.Close()
 
 		// Fresh decoder.
-		dec, err := audio.NewFDKDecoder(sampleRate, channels)
+		dec, err := audio.NewAACDecoder(sampleRate, channels)
 		require.NoError(t, err)
 
 		var decoded []float32

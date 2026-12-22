@@ -9,7 +9,7 @@ import (
 	"github.com/zsiec/prism/media"
 )
 
-func TestIngestFrame_FDKRoundTrip_ContentLengthPreserved(t *testing.T) {
+func TestIngestFrame_AACRoundTrip_ContentLengthPreserved(t *testing.T) {
 	t.Parallel()
 
 	const (
@@ -19,7 +19,7 @@ func TestIngestFrame_FDKRoundTrip_ContentLengthPreserved(t *testing.T) {
 		totalFrames   = 6
 	)
 
-	enc, err := NewFDKEncoder(sampleRate, channels)
+	enc, err := NewAACEncoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer func() { _ = enc.Close() }()
 
@@ -40,7 +40,7 @@ func TestIngestFrame_FDKRoundTrip_ContentLengthPreserved(t *testing.T) {
 		SampleRate: sampleRate,
 		Channels:   channels,
 		DecoderFactory: func(sr, ch int) (Decoder, error) {
-			return NewFDKDecoder(sr, ch)
+			return NewAACDecoder(sr, ch)
 		},
 	})
 	defer func() { _ = m.Close() }()

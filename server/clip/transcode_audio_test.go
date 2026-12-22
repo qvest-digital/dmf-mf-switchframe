@@ -25,7 +25,7 @@ func stereoTones(t *testing.T, path string, tones []float64) (l, r map[float64]f
 	require.NoError(t, err)
 	require.NotEmpty(t, frames)
 
-	dec, err := audio.NewFDKDecoder(48000, 2)
+	dec, err := audio.NewAACDecoder(48000, 2)
 	require.NoError(t, err)
 	defer func() { _ = dec.Close() }()
 	var left, right []float64

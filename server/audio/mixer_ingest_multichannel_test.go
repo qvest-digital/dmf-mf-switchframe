@@ -24,7 +24,7 @@ func toneAmp(x []float32, f float64) float64 {
 }
 
 // An MP4 clip's AAC frames carry no header; the mixer frames each in ADTS
-// before the FDK decoder sees it. ADTS has three bits for the channel
+// before the decoder sees it. ADTS has three bits for the channel
 // configuration, and 7.1 (configuration 7 or 12, eight channels) went into
 // them as 8, read back as 0: a layout the stream would have to describe
 // itself. Every frame failed to decode and the clip aired silent. The
@@ -42,7 +42,7 @@ func TestMixer_IngestFrame_DecodesSevenOneAAC(t *testing.T) {
 		SampleRate: 48000,
 		Channels:   2,
 		DecoderFactory: func(sr, ch int) (Decoder, error) {
-			return NewFDKDecoder(sr, ch)
+			return NewAACDecoder(sr, ch)
 		},
 	})
 	defer func() { _ = m.Close() }()

@@ -514,7 +514,7 @@ func (a *App) initCoreEngine() error {
 	a.sw.SetMixer(a.mixer)
 
 	// Create AAC encoder for the sync loop's audio path.
-	aacEnc, err := audio.NewFDKEncoder(48000, 2)
+	aacEnc, err := audio.NewAACEncoder(48000, 2)
 	if err != nil {
 		return fmt.Errorf("create AAC encoder for ref clock: %w", err)
 	}

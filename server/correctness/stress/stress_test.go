@@ -728,7 +728,7 @@ func TestMixerChannelChurn(t *testing.T) {
 	// driveMixer pulls the mixer's output concurrently, as the sync loop
 	// does. This test validates the ingest + channel lifecycle hot path
 	// under churn: no panic, no deadlock, no data race under the race detector.
-	// FDK AAC encoding is tested in the audio correctness suite; here we focus
+	// AAC encoding is tested in the audio correctness suite; here we focus
 	// on state machine robustness.
 	mixer := audio.NewMixer(audio.MixerConfig{
 		SampleRate: 48000,

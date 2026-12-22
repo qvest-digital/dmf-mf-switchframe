@@ -32,17 +32,17 @@ func jpegDecode(r *bytes.Reader) (image.Image, error) {
 // aacFrameCache holds pre-encoded AAC frames for reuse across tests.
 // Generated once via newAACFrameGenerator.
 type aacFrameGenerator struct {
-	enc      *audio.FDKEncoder
+	enc      *audio.AACEncoder
 	pcmBuf   []float32
 	channels int
 }
 
-// newAACFrameGenerator creates an FDK AAC encoder and returns a generator
+// newAACFrameGenerator creates an AAC encoder and returns a generator
 // that produces valid ADTS-framed AAC audio frames from a sine wave.
 func newAACFrameGenerator(t *testing.T, sampleRate, channels int) *aacFrameGenerator {
 	t.Helper()
-	enc, err := audio.NewFDKEncoder(sampleRate, channels)
-	require.NoError(t, err, "create FDK AAC encoder")
+	enc, err := audio.NewAACEncoder(sampleRate, channels)
+	require.NoError(t, err, "create AAC encoder")
 
 	// AAC-LC frame size is 1024 samples per channel.
 	pcmBuf := make([]float32, 1024*channels)
@@ -54,7 +54,7 @@ func newAACFrameGenerator(t *testing.T, sampleRate, channels int) *aacFrameGener
 	}
 	t.Cleanup(func() { enc.Close() })
 
-	// Prime the encoder with a few frames (FDK may buffer the first frame).
+	// Prime the encoder with a few frames (an encoder may buffer the first frame).
 	for i := 0; i < 3; i++ {
 		g.fillSine(i, sampleRate)
 		_, _ = enc.Encode(g.pcmBuf)
@@ -282,7 +282,7 @@ func TestRecordingProducesValidTS(t *testing.T) {
 		}
 		require.NoError(t, muxer.WriteVideo(frame), "mux video frame %d", i)
 
-		// Write interleaved audio using real FDK AAC encoder.
+		// Write interleaved audio using a real AAC encoder.
 		aacData := aacGen.generate(t, i, 48000)
 		aFrame := &media.AudioFrame{
 			PTS:        pts,
