@@ -81,9 +81,9 @@ func (m *Mixer) ingestFrameInner(sourceKey string, frame *media.AudioFrame, time
 		return
 	}
 
-	// A decoder may return nothing for 1–2 priming frames while the MDCT
+	// A decoder may return nothing for 1-2 priming frames while the MDCT
 	// overlap buffer fills. Without compensation, valid PCM lands in the ring buffer
-	// earlier than the source timeline expects — audio plays ahead of video.
+	// earlier than the source timeline expects -- audio plays ahead of video.
 	// On the first valid emission, prepend one silence frame per observed
 	// priming skip, scaled to mixer channels and (when the source rate differs
 	// from the mixer rate) the mixer's sample rate. Silence pushed before the

@@ -23,7 +23,7 @@ builds the same way.
   - AAC is encoded and decoded with libavcodec's native codec instead of
     fdk-aac, whose licence bars shipping it in one binary with the GPL
     libx264 and libavcodec. Port upstream changes to `fdk_*.go` by hand to
-    `aac_*.go`.
+    `aac_*.go`, and upstream call sites of `NewFDK*` to `NewAAC*`.
   - One deliberate divergence: the timing core. Program video and audio
     are driven by one reference clock on TAI, and every timestamp is media
     time. This replaces upstream's two frame paths (async wall-clock PTS

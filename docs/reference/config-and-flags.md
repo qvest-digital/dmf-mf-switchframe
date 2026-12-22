@@ -314,7 +314,7 @@ Build tags gate whole subsystems. Combine them with `go build -tags "tag1 tag2"`
 | `whisper` | Compile whisper.cpp ASR backend | whisper.cpp build at `/opt/whisper.cpp` (or override) |
 | `tensorrt` | Compile TensorRT AI inference backends | Linux + NVIDIA + TensorRT |
 | `optix` | Compile OptiX ray-traced effects | CUDA + OptiX SDK |
-| `noffmpeg` | Disable FFmpeg even with `cgo` (uses stub) | — |
+| `noffmpeg` | Disable the FFmpeg video codecs even with `cgo` (uses stub); the audio package still links libavcodec for AAC whenever `cgo` is on | — |
 | `correctness` | Compile the correctness test suite | Test-only |
 | `integration` | Compile integration tests | Test-only |
 
