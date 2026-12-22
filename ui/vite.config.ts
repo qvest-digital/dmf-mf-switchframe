@@ -1,4 +1,6 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import license from 'rollup-plugin-license';
 import { defineConfig, type Plugin } from 'vitest/config';
@@ -9,11 +11,12 @@ import { defineConfig, type Plugin } from 'vitest/config';
  */
 function thirdPartyLicenses(): Plugin {
 	return {
-		...license({
+		// Typed against Rollup, whose hook types differ from Vite's Rolldown ones.
+		...(license({
 			thirdParty: {
 				output: '.svelte-kit/output/client/THIRD_PARTY_LICENSES.txt',
 			},
-		}),
+		}) as Plugin),
 		apply: (config, env) => env.command === 'build' && !config.build?.ssr,
 	};
 }
@@ -33,18 +36,28 @@ function crossOriginIsolation(): Plugin {
 }
 
 export default defineConfig({
-	plugins: [crossOriginIsolation(), sveltekit(), svelteTesting(), thirdPartyLicenses()],
-	build: {
-		rollupOptions: {
-			output: {
-				// Multi-region resilience: bundle everything into one chunk so lazy-loaded
+	plugins: [
+		crossOriginIsolation(),
+		sveltekit({
+			compilerOptions: {
+				warningFilter: (warning) => !warning.code.startsWith('a11y'),
+			},
+			preprocess: vitePreprocess(),
+			adapter: adapter({
+				pages: 'build',
+				assets: 'build',
+				fallback: 'index.html', // SPA mode
+			}),
+			alias: { $lib: 'src/lib' },
+			// Multi-region resilience: bundle everything into one chunk so lazy-loaded
 			// modules don't fail when the serving engine dies. This is a pure SPA
 			// (ssr=false, prerender=false) so single-output mode is safe. Adding
 			// SSR or additional routes would require removing this setting.
-			inlineDynamicImports: true,
-			},
-		},
-	},
+			output: { bundleStrategy: 'single' },
+		}),
+		svelteTesting(),
+		thirdPartyLicenses(),
+	],
 	test: {
 		include: ['src/**/*.test.ts'],
 		environment: 'jsdom',
