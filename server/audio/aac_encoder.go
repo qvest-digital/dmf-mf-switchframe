@@ -179,7 +179,9 @@ type AACEncoder struct {
 }
 
 // NewAACEncoder creates a new AAC-LC encoder for the given sample rate and
-// channel count, at 64kbps per channel.
+// channel count, at 96kbps per channel. The native encoder reproduces loud
+// steady tones poorly at lower rates (mono 1 kHz at -6 dBFS: 38 dB SNR at
+// 64kbps, 69 dB at 96kbps).
 func NewAACEncoder(sampleRate, channels int) (*AACEncoder, error) {
 	if sampleRate <= 0 {
 		return nil, fmt.Errorf("invalid sample rate: %d", sampleRate)
@@ -194,7 +196,7 @@ func NewAACEncoder(sampleRate, channels int) (*AACEncoder, error) {
 		channels:   channels,
 		outBuf:     make([]byte, 8192),
 	}
-	rc := C.avaacenc_open(&e.handle, C.int(sampleRate), C.int(channels), C.int(64000*channels))
+	rc := C.avaacenc_open(&e.handle, C.int(sampleRate), C.int(channels), C.int(96000*channels))
 	if rc < 0 {
 		return nil, fmt.Errorf("failed to open AAC encoder: code %d", int(rc))
 	}

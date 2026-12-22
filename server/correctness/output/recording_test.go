@@ -550,7 +550,7 @@ func TestRecordingLongDuration(t *testing.T) {
 		durationStr, result.Format.Size, result.Format.BitRate)
 
 	// Compute actual bitrate and compare against target.
-	// Target: 500kbps video + ~128kbps AAC audio = ~628kbps total.
+	// Target: 500kbps video + ~192kbps AAC audio = ~692kbps total.
 	// Parse duration for accurate bitrate calculation.
 	var actualDuration float64 = 30.0 // fallback
 	if durationStr != "" {
@@ -559,7 +559,7 @@ func TestRecordingLongDuration(t *testing.T) {
 		}
 	}
 	actualBitrateBps := float64(fileSize) * 8.0 / actualDuration
-	targetBitrateBps := float64(encBitrate + 128_000) // video + audio
+	targetBitrateBps := float64(encBitrate + 192_000) // video + audio
 	t.Logf("MEASURE: actual bitrate=%.0f bps (%.0f kbps), target=%.0f bps (%.0f kbps)",
 		actualBitrateBps, actualBitrateBps/1000, targetBitrateBps, targetBitrateBps/1000)
 

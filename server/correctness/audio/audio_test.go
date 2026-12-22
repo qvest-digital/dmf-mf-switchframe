@@ -515,7 +515,7 @@ func TestAACRoundTrip(t *testing.T) {
 	snrDB := 10 * math.Log10(signalPower/noisePower)
 	t.Logf("AAC round-trip SNR (past priming): %.2f dB (measured %d samples)", snrDB, measured)
 
-	// AAC-LC at 128kbps stereo should achieve > 40 dB SNR.
+	// AAC-LC at 192kbps stereo should achieve > 40 dB SNR.
 	// AAC's MDCT transform adds some coding noise, but for a clean 1kHz sine
 	// at -6 dBFS, the SNR should be well above 40 dB.
 	require.Greater(t, snrDB, 40.0,

@@ -101,7 +101,7 @@ func TestAACEncodeDecodeRoundTrip(t *testing.T) {
 	t.Logf("MEASURE: SNR = %.1f dB (measured %d samples, skipped %d priming samples)",
 		snr, measured, skipSamples)
 
-	// AAC-LC at 64kbps mono should achieve > 40 dB SNR for a 1kHz tone.
+	// AAC-LC at 96kbps mono should achieve > 40 dB SNR for a 1kHz tone.
 	assert.Greater(t, snr, 40.0, "SNR should be > 40 dB for AAC encode/decode round-trip")
 
 	// Also verify total decoded count is sane.
