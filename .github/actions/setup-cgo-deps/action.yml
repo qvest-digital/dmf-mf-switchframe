@@ -1,5 +1,5 @@
 name: Setup cgo dependencies
-description: Install FFmpeg, FDK-AAC, and pkg-config for cgo builds on Linux
+description: Install FFmpeg and pkg-config for cgo builds on Linux
 
 runs:
   using: composite
@@ -8,4 +8,4 @@ runs:
       shell: bash
       run: |
         sudo apt-get update
-        sudo apt-get install -y libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libx264-dev libfdk-aac-dev libopus-dev libopusfile-dev pkg-config ffmpeg
+        sudo apt-get install -y libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libx264-dev libopus-dev libopusfile-dev pkg-config ffmpeg

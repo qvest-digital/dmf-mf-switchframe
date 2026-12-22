@@ -9,10 +9,8 @@ RUN npm run build
 # Stage 2: Build Go
 FROM golang:1.25-bookworm AS go-builder
 
-# Install cgo dependencies (FFmpeg + fdk-aac for audio)
-# fdk-aac is in Debian non-free
-RUN sed -i 's/Components: main/Components: main non-free/' /etc/apt/sources.list.d/debian.sources && \
-    apt-get update && \
+# Install cgo dependencies
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libavcodec-dev \
         libavutil-dev \
@@ -20,7 +18,6 @@ RUN sed -i 's/Components: main/Components: main non-free/' /etc/apt/sources.list
         libswscale-dev \
         libswresample-dev \
         libx264-dev \
-        libfdk-aac-dev \
         libopus-dev \
         libopusfile-dev \
         pkg-config && \
@@ -37,15 +34,13 @@ RUN cd server && go build -tags embed_ui -o /switchframe ./cmd/switchframe
 # Stage 3: Runtime
 FROM debian:bookworm-slim
 
-RUN sed -i 's/Components: main/Components: main non-free/' /etc/apt/sources.list.d/debian.sources && \
-    apt-get update && \
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libavcodec59 \
         libavformat59 \
         libswscale6 \
         libswresample4 \
         libx264-164 \
-        libfdk-aac2 \
         libopus0 \
         libopusfile0 \
         ca-certificates \

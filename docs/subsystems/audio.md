@@ -4,7 +4,7 @@
 > **Read this first:** [architecture.md](../architecture.md)
 > **See also:** [captions](captions.md) · [comms](comms.md) · [pipeline](../concepts/pipeline.md) · [output](output.md) · [mxl](mxl.md)
 
-**TL;DR** The audio mixer is a multi-source mixing engine pulled once per program frame by the switcher's reference clock. Each source has a processed PCM ring buffer, populated by the ingest path and stamped with media time. Each tick pops that tick's samples at the read point, applies fader and crossfade gains, sums them into a single mix bus, and then runs master gain, BS.1770-4 LUFS metering, and a brickwall limiter at -1 dBFS. The switcher encodes the result with FDK-AAC and stamps it with the tick's PTS. Audio output is independent of how bursty source frames arrive, and a tick's audio and video show the same media time.
+**TL;DR** The audio mixer is a multi-source mixing engine pulled once per program frame by the switcher's reference clock. Each source has a processed PCM ring buffer, populated by the ingest path and stamped with media time. Each tick pops that tick's samples at the read point, applies fader and crossfade gains, sums them into a single mix bus, and then runs master gain, BS.1770-4 LUFS metering, and a brickwall limiter at -1 dBFS. The switcher encodes the result to AAC with libavcodec and stamps it with the tick's PTS. Audio output is independent of how bursty source frames arrive, and a tick's audio and video show the same media time.
 
 ## The story
 
@@ -21,7 +21,7 @@ flowchart LR
     subgraph ingest ["Ingest (bursty, per-source)"]
         IF["IngestFrame<br/>(AAC)"]
         IP["IngestPCM<br/>(raw, MXL)"]
-        DEC["FDK AAC<br/>Decoder"]
+        DEC["AAC<br/>Decoder"]
         RS["Resampler<br/>(Kaiser sinc)"]
         DB["DelayBuffer<br/>(lip-sync)"]
         CH["Per-channel chain:<br/>trim -> phase -> HPF<br/>-> gate -> EQ<br/>-> compressor -> balance"]
@@ -40,7 +40,7 @@ flowchart LR
         LU["BS.1770-4<br/>LUFS meter"]
         LIM["Brickwall limiter<br/>(-1 dBFS)"]
         MXL["MXL raw tap<br/>(optional)"]
-        ENC["FDK AAC encode<br/>(1024 samples)"]
+        ENC["AAC encode<br/>(1024 samples)"]
         OUT["Output callback"]
 
         POP --> GAIN --> SUM --> STG --> MG --> LU --> LIM --> MXL --> ENC --> OUT
@@ -49,7 +49,7 @@ flowchart LR
     RB -.->|per active channel| POP
 ```
 
-**Ingest path.** [`Mixer.IngestFrame`](../../server/audio/mixer_ingest.go) is the entry point for AAC sources (MoQ, SRT). It lazily initializes a per-channel FDK decoder, strips ADTS framing, decodes to `float32`, compensates for AAC priming-frame skew (FDK-AAC-LC silently discards 1–2 MDCT warmup frames, which the mixer pre-pads with silence so the ring-buffer timeline matches the source timeline), and runs the per-channel DSP chain. [`Mixer.IngestPCM`](../../server/audio/mixer_ingest.go) is the sibling entry point for sources that arrive as raw interleaved `float32` — primarily MXL shared-memory flows — and skips the AAC/ADTS steps. Both paths honor audio-forward routing for playout channels, deep-copying the payload to avoid aliasing.
+**Ingest path.** [`Mixer.IngestFrame`](../../server/audio/mixer_ingest.go) is the entry point for AAC sources (MoQ, SRT). It lazily initializes a per-channel AAC decoder, strips ADTS framing, decodes to `float32`, compensates for AAC priming-frame skew (a decoder may return nothing for 1–2 MDCT warmup frames, which the mixer pre-pads with silence so the ring-buffer timeline matches the source timeline), and runs the per-channel DSP chain. [`Mixer.IngestPCM`](../../server/audio/mixer_ingest.go) is the sibling entry point for sources that arrive as raw interleaved `float32` — primarily MXL shared-memory flows — and skips the AAC/ADTS steps. Both paths honor audio-forward routing for playout channels, deep-copying the payload to avoid aliasing.
 
 **Per-source processing chain.** Each `Channel` carries its own DSP stack, configured live via `SetTrim`, `SetLevel`, `SetHPF`, `SetGate`, `SetEQ`, `SetCompressor`, `SetBalance`, `SetPhaseInvert`, and `SetAudioDelay`. The order is fixed: trim → phase invert → high-pass → gate → EQ → compressor → balance → ring buffer. Fader gain and transition crossfade gain are applied later, at read time by the ticker, because they can change faster than a source can deliver frames.
 
@@ -73,20 +73,20 @@ flowchart LR
 
 **PTS and video alignment.** Audio PTS comes from the reference clock tick, as video PTS does. A tick's audio and video are of the same media time, so the program carries no A/V offset.
 
-**FDK-AAC via direct cgo.** Both the decoder ([`fdk_decoder.go`](../../server/audio/fdk_decoder.go)) and encoder ([`fdk_encoder.go`](../../server/audio/fdk_encoder.go)) are thin Go wrappers around inline C that calls `libfdk-aac` directly — no intermediate library. The encoder uses AAC-LC with ADTS transport, auto-selects ~64 kbps per channel, and enables the FDK afterburner for better quality. Both reuse internal buffers to eliminate per-frame allocations. The first call to the encoder (done in `ensureEncoder`) is primed with 1024 samples of silence so the MDCT warmup transient doesn't become an audible pop at the passthrough→mix boundary. cgo link directives live in a separate [`fdk_cgo.go`](../../server/audio/fdk_cgo.go) to avoid duplicate-library link warnings.
+**AAC via libavcodec.** Both the decoder ([`aac_decoder.go`](../../server/audio/aac_decoder.go)) and encoder ([`aac_encoder.go`](../../server/audio/aac_encoder.go)) are thin Go wrappers around inline C that calls FFmpeg's native AAC encoder and decoder through `libavcodec`. The encoder produces AAC-LC with ADTS headers at 64 kbps per channel. Both reuse internal buffers to eliminate per-frame allocations. The first call to the encoder (done in `ensureEncoder`) is primed with 1024 samples of silence so the MDCT warmup transient doesn't become an audible pop at the passthrough→mix boundary. cgo link directives live in a separate [`aac_cgo.go`](../../server/audio/aac_cgo.go).
 
-**SIMD.** The [`audio/vec`](../../server/audio/vec/) subpackage provides `AddFloat32`, `ScaleFloat32`, `MulAddFloat32`, `PeakAbsFloat32`, and `PeakAbsStereoFloat32` with amd64 and arm64 hand-tuned assembly and a generic Go fallback. The assembly lives in a separate Go package because cgo (FDK-AAC link directives) and Go assembly cannot coexist in the same package.
+**SIMD.** The [`audio/vec`](../../server/audio/vec/) subpackage provides `AddFloat32`, `ScaleFloat32`, `MulAddFloat32`, `PeakAbsFloat32`, and `PeakAbsStereoFloat32` with amd64 and arm64 hand-tuned assembly and a generic Go fallback. The assembly lives in a separate Go package because cgo (libavcodec link directives) and Go assembly cannot coexist in the same package.
 
 ## Key types and entry points
 
 - Entry: [`server/audio/mixer.go`](../../server/audio/mixer.go) -> `NewMixer()`, `IngestFrame()`, `IngestPCM()`, `ProduceSamples()`, `OnCut()`, `OnTransitionStart()`
 - Config: [`MixerConfig`](../../server/audio/mixer.go) - sample rate, channels, decoder factory
-- Per-source: [`Channel`](../../server/audio/mixer.go) — trim/level/mute/AFV state, lazy FDK decoder, HPF/gate/EQ/compressor/balance/delay, `PCMRingBuffer`, reusable scratch buffers
+- Per-source: [`Channel`](../../server/audio/mixer.go) — trim/level/mute/AFV state, lazy AAC decoder, HPF/gate/EQ/compressor/balance/delay, `PCMRingBuffer`, reusable scratch buffers
 - Master chain: [`Mixer.applyMasterChain`](../../server/audio/mixer_mix.go) — gain, LUFS, limiter, MXL tap, mute, ramp, metering
 - Output: [`Mixer.ProduceSamples`](../../server/audio/mixer.go) -> [`Mixer.produceSamplesLocked`](../../server/audio/mixer_mix.go) -> `Mixer.popAt`
 - Ring buffer: [`PCMRingBuffer`](../../server/audio/ringbuf.go) - exact-N reads, silence when short
 - State: `Mixer.channels` guarded by `Mixer.mu`; transition state (`transCrossfade*`, `cutFramesRemaining`) also under `mu`; gain reduction, LUFS readouts, output-frame counters, and ring-buffer latency all atomic for lock-free metering reads
-- Codecs: [`FDKDecoder`](../../server/audio/fdk_decoder.go), [`FDKEncoder`](../../server/audio/fdk_encoder.go) — direct cgo wrappers around `libfdk-aac`
+- Codecs: [`AACDecoder`](../../server/audio/aac_decoder.go), [`AACEncoder`](../../server/audio/aac_encoder.go) — direct cgo wrappers around `libavcodec`
 - Master bus: [`Limiter`](../../server/audio/limiter.go), [`LoudnessMeter`](../../server/audio/loudness.go)
 - Per-channel DSP: [`HPF`](../../server/audio/hpf.go), [`Gate`](../../server/audio/gate.go), [`EQ`](../../server/audio/eq.go), [`Compressor`](../../server/audio/compressor.go), [`BalanceGains`](../../server/audio/balance.go), [`DelayBuffer`](../../server/audio/delay_buffer.go), [`Resampler`](../../server/audio/resample.go)
 - Utility: [`PeakLevel`](../../server/audio/metering.go), [`LinearToDBFS`](../../server/audio/metering.go), [`EqualPowerCrossfadeRanged`](../../server/audio/crossfade.go), [`DBToLinear`](../../server/audio/mixer.go)

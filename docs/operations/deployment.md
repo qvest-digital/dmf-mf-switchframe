@@ -49,7 +49,7 @@ See [config-and-flags.md](../reference/config-and-flags.md) for the full build-t
 
 ```bash
 # One-time setup on macOS or Linux
-brew install mkcert pkg-config ffmpeg fdk-aac opus   # or apt equivalents
+brew install mkcert pkg-config ffmpeg opus   # or apt equivalents
 cd /path/to/switchframe
 make setup-mkcert       # trusted HTTPS cert for HTTP/3 dev
 cd ui && npm install    # install UI deps
@@ -86,12 +86,12 @@ make build
 # Output: bin/switchframe (single binary, UI embedded)
 ```
 
-The binary is ~200 MB because it includes the SvelteKit build, FFmpeg / FDK-AAC / Opus / SRT shared libraries (when built with cgo), and on macOS, the embedded Metal shader library (`switchframe_gpu.metallib` ~126 KB).
+The binary is ~200 MB because it includes the SvelteKit build, FFmpeg / Opus / SRT shared libraries (when built with cgo), and on macOS, the embedded Metal shader library (`switchframe_gpu.metallib` ~126 KB).
 
 Runtime dependencies on Linux production systems:
 
 - `libavcodec`, `libavformat`, `libswscale`, `libswresample`, `libavutil` (FFmpeg)
-- `libx264`, `libfdk-aac`, `libopus`, `libopusfile`
+- `libx264`, `libopus`, `libopusfile`
 - `libsrt` (v1.5+ for modern SRT Access Control)
 - If GPU: CUDA 12.x runtime + NVIDIA driver + (optional) TensorRT
 - If whisper ASR: whisper.cpp shared libs (see `Dockerfile.cuda` for exact versions)
@@ -220,9 +220,9 @@ The `/health` and `/ready` endpoints are always unauthenticated; health probe th
 
 Two Dockerfiles ship in the repo:
 
-**[`Dockerfile`](../../Dockerfile)** — CPU-only build on Debian Bookworm slim. Installs FFmpeg, FDK-AAC (Debian non-free), Opus, x264 from apt. Produces a ~400 MB image suitable for development or CPU-only production.
+**[`Dockerfile`](../../Dockerfile)** — CPU-only build on Debian Bookworm slim. Installs FFmpeg, Opus, x264 from apt. Produces a ~400 MB image suitable for development or CPU-only production.
 
-**[`Dockerfile.cuda`](../../Dockerfile.cuda)** — GPU build on `nvidia/cuda:12.6.3-cudnn-devel-ubuntu24.04`. Compiles FFmpeg, SRT, FDK-AAC, x264 from source to get newer versions and NVENC/CUDA support. Also builds whisper.cpp with CUDA for ASR, ONNX Runtime for Silero VAD, and the Switchframe GPU kernels. Runtime image is `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04` with only the shared libs needed. Produces a ~5 GB image.
+**[`Dockerfile.cuda`](../../Dockerfile.cuda)** — GPU build on `nvidia/cuda:12.6.3-cudnn-devel-ubuntu24.04`. Compiles FFmpeg, SRT, x264 from source to get newer versions and NVENC/CUDA support. Also builds whisper.cpp with CUDA for ASR, ONNX Runtime for Silero VAD, and the Switchframe GPU kernels. Runtime image is `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04` with only the shared libs needed. Produces a ~5 GB image.
 
 Run with GPU passthrough:
 
