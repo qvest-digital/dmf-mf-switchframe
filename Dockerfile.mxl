@@ -80,11 +80,9 @@ RUN cmake -S /src/cef-sidecar -B /build -DCEF_ROOT=/opt/cef \
 # ---------- build environment ----------
 # Toolchains come before the source, so a source change rebuilds neither.
 FROM ghcr.io/qvest-digital/go-mxl-builder:${GO_MXL_TAG} AS toolchain
-# fdk-aac is in non-free.
-RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.list.d/debian.sources \
- && apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
       libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev \
-      libx264-dev libfdk-aac-dev libopus-dev libopusfile-dev pkg-config \
+      libx264-dev libopus-dev libopusfile-dev pkg-config \
  && rm -rf /var/lib/apt/lists/*
 ENV CGO_ENABLED=1
 WORKDIR /src/server
@@ -139,10 +137,9 @@ ARG CEF_LIBS
 # Changes daily so the package layer below picks up distribution security
 # fixes.
 ARG PKG_REFRESH
-RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.list.d/debian.sources \
- && apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
       libavcodec61 libavformat61 libavutil59 libswscale8 libswresample5 \
-      libx264-164 libfdk-aac2 libopus0 libopusfile0 curl ca-certificates \
+      libx264-164 libopus0 libopusfile0 curl ca-certificates \
       ${CEF_LIBS} fonts-dejavu-core fonts-liberation \
  && rm -rf /var/lib/apt/lists/*
 COPY LICENSE /usr/share/doc/switchframe/LICENSE

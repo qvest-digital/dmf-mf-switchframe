@@ -19,7 +19,7 @@ func TestMixer_IngestFrame_FoldsAACLayoutsToStereo(t *testing.T) {
 	const k = float32(0.7071067811865475)
 	cases := []struct {
 		name         string
-		in           []float32 // one sample frame, FDK WAV order
+		in           []float32 // one sample frame, WAV order
 		wantL, wantR float32
 	}{
 		{"3.0", []float32{0.1, 0.2, 0.4}, 0.1 + k*0.4, 0.2 + k*0.4},

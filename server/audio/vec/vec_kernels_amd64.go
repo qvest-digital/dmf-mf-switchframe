@@ -2,7 +2,7 @@
 
 // Package vec provides SIMD-accelerated float32 vector operations for the
 // audio mixing hot path. Separated from audio/ because that package uses
-// cgo (FDK-AAC) which cannot coexist with Go assembly in the same package.
+// cgo (libavcodec) which cannot coexist with Go assembly in the same package.
 package vec
 
 import "golang.org/x/sys/cpu"

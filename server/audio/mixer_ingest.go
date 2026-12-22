@@ -10,8 +10,8 @@ import (
 	"github.com/zsiec/switchframe/server/metrics"
 )
 
-// aacPrimingSamples is the number of PCM samples FDK-AAC-LC silently discards
-// before emitting valid output (one full MDCT frame).
+// aacPrimingSamples is the number of PCM samples per frame a decoder returns
+// no output for while priming (one full MDCT frame).
 const aacPrimingSamples = 1024
 
 // IngestFrame processes an AAC audio frame from a source. Decodes to PCM,
@@ -69,7 +69,7 @@ func (m *Mixer) ingestFrameInner(sourceKey string, frame *media.AudioFrame, time
 		return
 	}
 
-	// Ensure ADTS header is present -- FDK decoder requires ADTS framing.
+	// Ensure ADTS header is present -- the decoder requires ADTS framing.
 	adtsFrame := codec.EnsureADTS(frame.Data, frame.SampleRate, frame.Channels)
 
 	// Decode AAC -> float32 PCM
@@ -81,9 +81,9 @@ func (m *Mixer) ingestFrameInner(sourceKey string, frame *media.AudioFrame, time
 		return
 	}
 
-	// FDK-AAC-LC silently discards 1–2 priming frames while the MDCT overlap
-	// buffer fills. Without compensation, valid PCM lands in the ring buffer
-	// earlier than the source timeline expects — audio plays ahead of video.
+	// A decoder may return nothing for 1-2 priming frames while the MDCT
+	// overlap buffer fills. Without compensation, valid PCM lands in the ring buffer
+	// earlier than the source timeline expects -- audio plays ahead of video.
 	// On the first valid emission, prepend one silence frame per observed
 	// priming skip, scaled to mixer channels and (when the source rate differs
 	// from the mixer rate) the mixer's sample rate. Silence pushed before the

@@ -166,10 +166,10 @@ func TestIntegrationMixerAFVOnCut(t *testing.T) {
 		SampleRate: 48000,
 		Channels:   2,
 		DecoderFactory: func(sampleRate, channels int) (audio.Decoder, error) {
-			return audio.NewFDKDecoder(sampleRate, channels)
+			return audio.NewAACDecoder(sampleRate, channels)
 		},
 	})
-	driveProgramAudio(sw, mixer, fdkEncode(t))
+	driveProgramAudio(sw, mixer, aacEncode(t))
 	defer func() { _ = mixer.Close() }()
 
 	sw.SetAudioHandler(func(sourceKey string, frame *media.AudioFrame) {

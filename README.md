@@ -77,12 +77,12 @@ Go 1.25+, Node.js 22+, and codec development libraries.
 
 **macOS**
 ```bash
-brew install ffmpeg fdk-aac pkg-config
+brew install ffmpeg pkg-config
 ```
 
 **Debian / Ubuntu**
 ```bash
-sudo apt install libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libx264-dev libfdk-aac-dev pkg-config
+sudo apt install libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libx264-dev pkg-config
 ```
 
 </details>

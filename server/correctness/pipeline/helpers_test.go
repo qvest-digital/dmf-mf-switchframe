@@ -162,7 +162,7 @@ func newPipelineHarness(t *testing.T, opts ...harnessOption) *pipelineHarness {
 			SampleRate: 48000,
 			Channels:   2,
 			DecoderFactory: func(sampleRate, channels int) (audio.Decoder, error) {
-				return audio.NewFDKDecoder(sampleRate, channels)
+				return audio.NewAACDecoder(sampleRate, channels)
 			},
 		})
 		h.mixer = mixer
@@ -256,11 +256,11 @@ func setRefClockRate(t *testing.T, sw *switcher.Switcher, fpsNum, fpsDen int) {
 	}))
 }
 
-// newSyncAACBuffer gives the sync loop an AAC frame buffer with a real FDK
+// newSyncAACBuffer gives the sync loop an AAC frame buffer with a real AAC
 // encoder, its PTS based as production bases it.
 func newSyncAACBuffer(t *testing.T, sw *switcher.Switcher) *clock.AACFrameBuffer {
 	t.Helper()
-	aacEnc, err := audio.NewFDKEncoder(48000, 2)
+	aacEnc, err := audio.NewAACEncoder(48000, 2)
 	require.NoError(t, err)
 	t.Cleanup(func() { aacEnc.Close() })
 	aacBuf := clock.NewAACFrameBuffer(2, 48000, func(pcm []float32) ([]byte, error) {

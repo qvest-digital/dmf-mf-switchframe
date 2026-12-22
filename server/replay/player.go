@@ -810,7 +810,7 @@ func (p *replayPlayer) preStretchAudio() {
 	var decodeErrors int
 	for _, af := range audioClip {
 		// Ensure ADTS framing — source streams carry raw AAC AUs
-		// (without ADTS headers) in MPEG-TS PES packets. The FDK
+		// (without ADTS headers) in MPEG-TS PES packets. The
 		// decoder requires ADTS sync headers.
 		adtsFrame := codec.EnsureADTS(af.data, af.sampleRate, af.channels)
 		pcm, err := dec.Decode(adtsFrame)

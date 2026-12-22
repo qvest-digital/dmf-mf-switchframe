@@ -39,7 +39,7 @@ Per-package deep dives. Read the one for the package you're about to touch; cros
 - **[subsystems/transition.md](subsystems/transition.md)** — dissolve / dip / wipe / stinger / FTB blending in YUV420 with SIMD kernels, scalers, and CSS-compatible easing curves.
 - **[subsystems/graphics-and-dve.md](subsystems/graphics-and-dve.md)** — three compositing stages (upstream key, DVE PIP, DSK graphics) that share YUV420 blend kernels. Animation engines, text rendering, HTML5 bridge.
 - **[subsystems/stmap.md](subsystems/stmap.md)** — per-pixel coordinate warp for lens correction and creative effects. Generator catalog, LUT building, SIMD warp kernels.
-- **[subsystems/audio.md](subsystems/audio.md)** — clock-driven mixer: per-source DSP chain, ring-buffer decoupling, BS.1770-4 LUFS, brickwall limiter, crossfades, FDK-AAC via cgo.
+- **[subsystems/audio.md](subsystems/audio.md)** — clock-driven mixer: per-source DSP chain, ring-buffer decoupling, BS.1770-4 LUFS, brickwall limiter, crossfades, AAC via libavcodec.
 - **[subsystems/captions.md](subsystems/captions.md)** — CEA-608/708: off / passthrough / author / auto modes, one pair per frame, SEI injection, SMPTE ST 334 VANC for MXL.
 - **[subsystems/comms.md](subsystems/comms.md)** — operator voice intercom over WebTransport bidi streams, Opus-encoded audio, N-1 mixer per participant.
 - **[subsystems/output.md](subsystems/output.md)** — MPEG-TS muxer, multi-destination fan-out (file / SRT caller / SRT listener / RTMP), CBR pacer, async adapter, confidence monitor.

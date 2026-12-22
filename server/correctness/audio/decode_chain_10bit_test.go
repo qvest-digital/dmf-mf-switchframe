@@ -35,11 +35,11 @@ func TestAACRoundTrip10bitContext(t *testing.T) {
 	)
 
 	// Create encoder and decoder.
-	enc, err := audio.NewFDKEncoder(sampleRate, channels)
+	enc, err := audio.NewAACEncoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer enc.Close()
 
-	dec, err := audio.NewFDKDecoder(sampleRate, channels)
+	dec, err := audio.NewAACDecoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer dec.Close()
 
@@ -80,11 +80,14 @@ func TestAACRoundTrip10bitContext(t *testing.T) {
 		startSample = len(allInput) / 2
 	}
 
+	// The output lags the input by the codec delay.
+	offset := (enc.Delay() + dec.OutputDelay()) * channels
+
 	var signalPower, noisePower float64
 	n := 0
-	for i := startSample; i < len(allInput); i++ {
+	for i := startSample; i+offset < len(allOutput); i++ {
 		signal := float64(allInput[i])
-		noise := signal - float64(allOutput[i])
+		noise := signal - float64(allOutput[i+offset])
 		signalPower += signal * signal
 		noisePower += noise * noise
 		n++

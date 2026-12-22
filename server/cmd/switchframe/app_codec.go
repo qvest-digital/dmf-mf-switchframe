@@ -68,17 +68,17 @@ func encoderFactoryForCodecWithOpts(pipelineCodec switcher.PipelineCodec, opts *
 	return encoderFactoryWithOpts(opts)
 }
 
-// audioDecoderFactory returns a factory that creates FDK AAC decoders.
+// audioDecoderFactory returns a factory that creates AAC decoders.
 func audioDecoderFactory() func(sampleRate, channels int) (audio.Decoder, error) {
 	return func(sampleRate, channels int) (audio.Decoder, error) {
-		return audio.NewFDKDecoder(sampleRate, channels)
+		return audio.NewAACDecoder(sampleRate, channels)
 	}
 }
 
-// audioEncoderFactory returns a factory that creates FDK AAC encoders.
+// audioEncoderFactory returns a factory that creates AAC encoders.
 func audioEncoderFactory() func(sampleRate, channels int) (audio.Encoder, error) {
 	return func(sampleRate, channels int) (audio.Encoder, error) {
-		return audio.NewFDKEncoder(sampleRate, channels)
+		return audio.NewAACEncoder(sampleRate, channels)
 	}
 }
 
@@ -86,6 +86,6 @@ func audioEncoderFactory() func(sampleRate, channels int) (audio.Encoder, error)
 // audio.Encoder satisfies mxl.AudioEnc (same Encode/Close methods).
 func audioEncoderFactoryForMXL() func(sampleRate, channels int) (mxl.AudioEnc, error) {
 	return func(sampleRate, channels int) (mxl.AudioEnc, error) {
-		return audio.NewFDKEncoder(sampleRate, channels)
+		return audio.NewAACEncoder(sampleRate, channels)
 	}
 }

@@ -326,10 +326,10 @@ func waitCutTaken(t *testing.T, sw *Switcher) {
 	}, 10*sw.pipelineFormat.Load().FrameDuration(), time.Millisecond, "no tick took the cut within ten frame periods")
 }
 
-// fdkEncode returns the Encode of an FDK AAC encoder closed at test end.
-func fdkEncode(t *testing.T) func([]float32) ([]byte, error) {
+// aacEncode returns the Encode of an AAC encoder closed at test end.
+func aacEncode(t *testing.T) func([]float32) ([]byte, error) {
 	t.Helper()
-	enc, err := audio.NewFDKEncoder(48000, 2)
+	enc, err := audio.NewAACEncoder(48000, 2)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = enc.Close() })
 	return enc.Encode

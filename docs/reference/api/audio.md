@@ -8,7 +8,7 @@
 
 Most of these endpoints accept a `source` either in the request body (for the historical top-level routes under `/api/audio/<verb>`) or as a path parameter (for the newer, RESTful `/api/audio/{source}/<verb>` routes). Both forms route to the same audio mixer interface.
 
-All mutating endpoints return the full `ControlRoomState` on success. All of them return 501 if the mixer isn't configured (non-cgo build without fdk-aac). Range violations return 400 with a specific error message.
+All mutating endpoints return the full `ControlRoomState` on success. All of them return 501 if the mixer isn't configured (non-cgo build). Range violations return 400 with a specific error message.
 
 ## Endpoints
 

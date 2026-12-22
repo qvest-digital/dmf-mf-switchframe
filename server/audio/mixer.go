@@ -1436,7 +1436,7 @@ func (m *Mixer) downmixChannels(buf *[]float32, pcm []float32, srcChannels int) 
 }
 
 // downmixAAC folds a decoded AAC bitstream of srcChannels channels down to
-// stereo by the layout its channel configuration fixes, in the FDK
+// stereo by the layout its channel configuration fixes, in the
 // decoder's WAV order, with the BS.775-3 coefficients downmixChannels
 // uses for 5.1: centre and surround channels at -3 dB into both or their
 // side, LFE dropped.

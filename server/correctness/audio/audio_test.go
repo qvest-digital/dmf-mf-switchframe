@@ -443,11 +443,11 @@ func TestAACRoundTrip(t *testing.T) {
 	const channels = 2
 	const frameSize = 1024 // AAC-LC frame size
 
-	enc, err := audio.NewFDKEncoder(sampleRate, channels)
+	enc, err := audio.NewAACEncoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer enc.Close()
 
-	dec, err := audio.NewFDKDecoder(sampleRate, channels)
+	dec, err := audio.NewAACDecoder(sampleRate, channels)
 	require.NoError(t, err)
 	defer dec.Close()
 
@@ -488,23 +488,18 @@ func TestAACRoundTrip(t *testing.T) {
 	require.Equal(t, len(allInputPCM), len(allOutputPCM),
 		"input and output should have the same number of samples (frame-aligned codec)")
 
-	// The FDK AAC encoder/decoder pipeline has zero-delay ADTS framing: every
-	// encode produces output and every decode produces 1024*channels samples.
-	// However, the first decoded frame contains the MDCT priming (zeros/ramp),
-	// so the output is phase-aligned with the input but the first ~1024 samples
-	// are degraded by the priming transient.
-	//
-	// For SNR measurement, we skip the first 5 frames (5120 stereo samples =
-	// 10240 interleaved samples) to avoid the priming region entirely, then
-	// compare input and output at the same indices.
+	// The output lags the input by the codec delay. For SNR measurement, skip
+	// the first 5 frames to avoid the priming region entirely, then compare
+	// each input sample with the output sample one codec delay later.
 	skipFrames := 5
 	startSample := skipFrames * frameSize * channels
+	offset := (enc.Delay() + dec.OutputDelay()) * channels
 
 	var signalPower, noisePower float64
 	measured := 0
-	for i := startSample; i < len(allInputPCM) && i < len(allOutputPCM); i++ {
+	for i := startSample; i+offset < len(allOutputPCM); i++ {
 		sig := float64(allInputPCM[i])
-		out := float64(allOutputPCM[i])
+		out := float64(allOutputPCM[i+offset])
 		signalPower += sig * sig
 		noise := out - sig
 		noisePower += noise * noise
@@ -520,9 +515,8 @@ func TestAACRoundTrip(t *testing.T) {
 	snrDB := 10 * math.Log10(signalPower/noisePower)
 	t.Logf("AAC round-trip SNR (past priming): %.2f dB (measured %d samples)", snrDB, measured)
 
-	// AAC-LC at 128kbps stereo with FDK afterburner should achieve > 40 dB SNR.
-	// The float32→int16→float32 path through the codec introduces quantization,
-	// and AAC's MDCT transform adds some coding noise, but for a clean 1kHz sine
+	// AAC-LC at 192kbps stereo should achieve > 40 dB SNR.
+	// AAC's MDCT transform adds some coding noise, but for a clean 1kHz sine
 	// at -6 dBFS, the SNR should be well above 40 dB.
 	require.Greater(t, snrDB, 40.0,
 		"AAC round-trip SNR should be > 40 dB (got %.2f dB)", snrDB)

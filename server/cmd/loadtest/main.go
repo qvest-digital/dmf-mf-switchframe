@@ -346,7 +346,7 @@ func buildEngine(ctx context.Context, cfg config) (*engineHandle, error) {
 	sw.SetMixer(mixer)
 	sw.SetSyncMixer(mixer)
 	// The sync loop encodes the program audio; a no-op encoder keeps the
-	// load test free of the FDK dependency.
+	// load test free of the codec dependency.
 	sw.SetAACBuffer(clock.NewAACFrameBuffer(2, 48000, func([]float32) ([]byte, error) {
 		return []byte{0xff}, nil
 	}))

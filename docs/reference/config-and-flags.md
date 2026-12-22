@@ -12,7 +12,7 @@ Switchframe's configuration surface is layered from most volatile to most durabl
 
 When a flag and an env var both control the same setting, flags take precedence when non-empty — see [`resolveEnvOrFlag`](../../server/cmd/switchframe/main.go). A small set of auto-generation fallbacks exist: if `--api-token` is not provided and `SWITCHFRAME_API_TOKEN` is not set, a fresh token is generated and written to `api-token` in the state directory (mode 0600). The token is never logged or printed.
 
-Build tags gate whole subsystems. Without the `cgo` tag, the binary compiles pure-Go stubs for FFmpeg, FDK-AAC, Opus, CUDA, Metal, and MXL — useful for cross-compilation and CI smoke tests, useless for production. The `cuda` tag pulls in NVENC/NVDEC; `darwin` tag pulls in Metal; `mxl` tag pulls in the MXL SDK; `embed_ui` tag embeds the SvelteKit UI into the binary via `go:embed`. Tests under `//go:build correctness` are the correctness test suite, separate from the normal `go test ./...`.
+Build tags gate whole subsystems. Without the `cgo` tag, the binary compiles pure-Go stubs for FFmpeg, Opus, CUDA, Metal, and MXL — useful for cross-compilation and CI smoke tests, useless for production. The `cuda` tag pulls in NVENC/NVDEC; `darwin` tag pulls in Metal; `mxl` tag pulls in the MXL SDK; `embed_ui` tag embeds the SvelteKit UI into the binary via `go:embed`. Tests under `//go:build correctness` are the correctness test suite, separate from the normal `go test ./...`.
 
 The table format below lists every flag, env var, and build tag the code actually reads. Grep the source if you need the definition line; all flag definitions are in [`parseConfig`](../../server/cmd/switchframe/main.go) unless noted otherwise.
 
@@ -305,7 +305,7 @@ Build tags gate whole subsystems. Combine them with `go build -tags "tag1 tag2"`
 
 | Tag | Effect | Required platform/deps |
 |---|---|---|
-| `cgo` | Enable cgo for all FFmpeg, FDK-AAC, Opus, MXL, CUDA, Metal code. Without it, the binary uses pure-Go stubs | Default on `go build`; set `CGO_ENABLED=0` to disable |
+| `cgo` | Enable cgo for all FFmpeg, Opus, MXL, CUDA, Metal code. Without it, the binary uses pure-Go stubs | Default on `go build`; set `CGO_ENABLED=0` to disable |
 | `cuda` | Compile NVENC/NVDEC, CUDA kernels, CUDA `gpu.Context` | Linux + NVIDIA GPU + CUDA toolkit |
 | `darwin` | Compile Metal kernels, Metal `gpu.Context`. Auto-applied on `GOOS=darwin` | macOS |
 | `mxl` | Compile MXL SDK bindings | Requires MXL SDK (`MXL_ROOT`) and `pkg-config` |
@@ -314,7 +314,7 @@ Build tags gate whole subsystems. Combine them with `go build -tags "tag1 tag2"`
 | `whisper` | Compile whisper.cpp ASR backend | whisper.cpp build at `/opt/whisper.cpp` (or override) |
 | `tensorrt` | Compile TensorRT AI inference backends | Linux + NVIDIA + TensorRT |
 | `optix` | Compile OptiX ray-traced effects | CUDA + OptiX SDK |
-| `noffmpeg` | Disable FFmpeg even with `cgo` (uses stub) | — |
+| `noffmpeg` | Disable the FFmpeg video codecs even with `cgo` (uses stub); the audio package still links libavcodec for AAC whenever `cgo` is on | — |
 | `correctness` | Compile the correctness test suite | Test-only |
 | `integration` | Compile integration tests | Test-only |
 

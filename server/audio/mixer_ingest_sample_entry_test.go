@@ -43,7 +43,7 @@ func TestMixer_IngestFrame_DecodesAACWhoseSampleEntrySaysStereo(t *testing.T) {
 		SampleRate: 48000,
 		Channels:   2,
 		DecoderFactory: func(sr, ch int) (Decoder, error) {
-			return NewFDKDecoder(sr, ch)
+			return NewAACDecoder(sr, ch)
 		},
 	})
 	defer func() { _ = m.Close() }()

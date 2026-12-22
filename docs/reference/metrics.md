@@ -62,7 +62,7 @@ Registered per-instance via `NewMetrics` and attached to the switcher with `Swit
 | Metric | Type | Labels | Fires on |
 |---|---|---|---|
 | `switchframe_mixer_frames_mixed_total` | counter | - | Every `ProduceSamples` call: one per program tick. |
-| `switchframe_mixer_encode_errors_total` | counter | — | Every FDK-AAC encode failure in the mixer. |
+| `switchframe_mixer_encode_errors_total` | counter | — | Every AAC encode failure in the mixer. |
 | `switchframe_audio_source_push_lead_seconds` | histogram | `source` | Every PCM push of a live source (SRT, MXL, ST 2110) whose input has not ended: how much media time the program's reads had left before reaching the end of the pushed audio. The end of the pushed audio on its stamps, less the end of the last read, plus the source's delay. Below a program period the next read finds the source short; below 0 the audio arrived after its read. The series goes when the source's input ends. Buckets: -40 ms, -20 ms, -10 ms, -5 ms, 0, 5 ms, 10 ms, 15 ms, 20 ms, 25 ms, 30 ms, 40 ms, 50 ms, 75 ms, 100 ms, 200 ms, 500 ms. |
 
 ## SRT input metrics

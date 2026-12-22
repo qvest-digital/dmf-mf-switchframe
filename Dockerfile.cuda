@@ -36,7 +36,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 # System packages + TensorRT dev
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential pkg-config nasm cmake git curl wget python3 \
-        autoconf automake libtool \
         libssl-dev zlib1g-dev \
         libopus-dev libopusfile-dev \
         libnvinfer-dev libnvinfer-plugin-dev libnvonnxparsers-dev \
@@ -58,13 +57,6 @@ RUN git clone --depth 1 --branch v1.5.4 https://github.com/Haivision/srt.git /tm
     && make -j"$(nproc)" && make install && ldconfig \
     && rm -rf /tmp/srt
 
-# libfdk-aac 2.0.3
-RUN git clone --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git /tmp/fdk-aac \
-    && cd /tmp/fdk-aac && autoreconf -fiv \
-    && ./configure --prefix=/usr/local --enable-shared --disable-static \
-    && make -j"$(nproc)" && make install && ldconfig \
-    && rm -rf /tmp/fdk-aac
-
 # libx264
 RUN git clone --depth 1 https://code.videolan.org/videolan/x264.git /tmp/x264 \
     && cd /tmp/x264 \
@@ -83,8 +75,8 @@ RUN git clone --depth 1 --branch n12.2.72.0 \
 RUN git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git /tmp/FFmpeg \
     && cd /tmp/FFmpeg \
     && ./configure --prefix=/usr/local \
-       --enable-gpl --enable-nonfree \
-       --enable-libx264 --enable-libfdk-aac --enable-libopus --enable-libsrt \
+       --enable-gpl \
+       --enable-libx264 --enable-libopus --enable-libsrt \
        --enable-swresample --enable-swscale \
        --enable-shared --disable-static --disable-doc \
        --enable-nvenc --enable-cuda \
@@ -171,12 +163,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
-# From-source shared libraries (FFmpeg, SRT, FDK-AAC, x264)
+# From-source shared libraries (FFmpeg, SRT, x264)
 COPY --from=builder /usr/local/lib/libav*.so* /usr/local/lib/
 COPY --from=builder /usr/local/lib/libsw*.so* /usr/local/lib/
 COPY --from=builder /usr/local/lib/libpostproc*.so* /usr/local/lib/
 COPY --from=builder /usr/local/lib/libx264*.so* /usr/local/lib/
-COPY --from=builder /usr/local/lib/libfdk-aac*.so* /usr/local/lib/
 COPY --from=builder /usr/local/lib/libsrt*.so* /usr/local/lib/
 
 # ONNX Runtime

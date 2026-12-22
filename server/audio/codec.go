@@ -1,7 +1,7 @@
 package audio
 
 // Decoder decodes AAC frames to interleaved float32 PCM.
-// Implementations: FDKDecoder (cgo), mockDecoder (tests).
+// Implementations: AACDecoder (cgo), mockDecoder (tests).
 type Decoder interface {
 	// Decode decodes an AAC frame into interleaved float32 PCM.
 	// Returns 1024 samples per channel for AAC-LC at 48kHz.
@@ -15,7 +15,7 @@ type Decoder interface {
 }
 
 // FileDecoder is a Decoder that reports the delay it adds to its output.
-// Implementation: NewFDKFileDecoder.
+// Implementation: NewAACFileDecoder.
 type FileDecoder interface {
 	Decoder
 	// OutputDelay returns how many samples per channel the decoder
@@ -24,7 +24,7 @@ type FileDecoder interface {
 }
 
 // Encoder encodes interleaved float32 PCM to AAC frames.
-// Implementations: FDKEncoder (cgo), mockEncoder (tests).
+// Implementations: AACEncoder (cgo), mockEncoder (tests).
 type Encoder interface {
 	// Encode encodes interleaved float32 PCM into an AAC frame.
 	Encode(pcm []float32) ([]byte, error)

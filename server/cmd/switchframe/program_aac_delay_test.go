@@ -69,15 +69,15 @@ func firstLoud(pcm []float32) int {
 	return -1
 }
 
-// codecDelay is how many samples an impulse comes out of an FDK encoder
+// codecDelay is how many samples an impulse comes out of an AAC encoder
 // and this decoder later than it went in, decoded frame by frame.
 func codecDelay(t *testing.T) int {
-	enc, err := audio.NewFDKEncoder(48000, 2)
+	enc, err := audio.NewAACEncoder(48000, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = enc.Close() }()
-	dec, err := audio.NewFDKDecoder(48000, 2)
+	dec, err := audio.NewAACDecoder(48000, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,12 +105,12 @@ func codecDelay(t *testing.T) int {
 }
 
 // Every program AAC frame is stamped with the PTS of the first sample it
-// carries. FDK-AAC's frames lag the PCM they are fed by the encoder delay,
+// carries. AAC frames lag the PCM they are fed by the encoder delay,
 // so a frame stamped with the PTS of the PCM it was fed plays the program
 // audio that much late against the video. Decoded, an impulse must come
 // out at its program PTS plus only the delay the decoder adds itself.
 func TestProgramAACFramesCompensateEncoderDelay(t *testing.T) {
-	enc, err := audio.NewFDKEncoder(48000, 2)
+	enc, err := audio.NewAACEncoder(48000, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestProgramAACFramesCompensateEncoderDelay(t *testing.T) {
 		}
 	}
 
-	dec, err := audio.NewFDKDecoder(48000, 2)
+	dec, err := audio.NewAACDecoder(48000, 2)
 	if err != nil {
 		t.Fatal(err)
 	}

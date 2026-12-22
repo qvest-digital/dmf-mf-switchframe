@@ -28,7 +28,7 @@ const (
 // writes the result to a temp file. Returns the file path.
 //
 // Video: libx264 320x240 @ 30fps, varying gradient content.
-// Audio: FDK AAC-LC stereo @ 48kHz, 1kHz sine tone.
+// Audio: AAC-LC stereo @ 48kHz, 1kHz sine tone.
 //
 // Both streams share the same PTS origin (startPTS). Audio PTS advances by
 // 1920 ticks (1024 samples at 48kHz mapped to 90kHz). Video PTS advances by
@@ -47,7 +47,7 @@ func encodeAVToTS(t *testing.T, durationSec int, startPTS int64) string {
 	defer enc.Close()
 
 	// Create audio encoder.
-	aacEnc, err := audio.NewFDKEncoder(sampleRate, channels)
+	aacEnc, err := audio.NewAACEncoder(sampleRate, channels)
 	require.NoError(t, err, "create audio encoder")
 	defer aacEnc.Close()
 
@@ -92,7 +92,7 @@ func encodeAVToTS(t *testing.T, durationSec int, startPTS int64) string {
 	vi := 0 // video frame index
 	ai := 0 // audio frame index
 
-	// Prime audio encoder: FDK may need 1-2 frames before producing output.
+	// Prime audio encoder: it may need 1-2 frames before producing output.
 	// We'll track the first audio frame that produces output.
 	var primedAudioPTS int64
 	audioPrimed := false
@@ -173,7 +173,7 @@ func encodeAVToTS(t *testing.T, durationSec int, startPTS int64) string {
 
 			if len(aacData) > 0 {
 				if !audioPrimed {
-					// FDK encoder may have priming delay; record the PTS of
+					// The encoder may have priming delay; record the PTS of
 					// the first frame that actually produces output.
 					primedAudioPTS = pts
 					audioPrimed = true
