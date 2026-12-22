@@ -114,8 +114,13 @@ static int avaacenc_delay(avaacenc_t* h) {
 static int avaacenc_encode(avaacenc_t* h, const float* pcm,
                            uint8_t* aac_out, int aac_out_size, int* out_bytes) {
 	int err;
-	int channels = h->ctx->ch_layout.nb_channels;
 	*out_bytes = 0;
+
+	// Encode racing Close finds the handle already freed.
+	if (!h->ctx || !h->frame || !h->pkt) {
+		return AVERROR(EINVAL);
+	}
+	int channels = h->ctx->ch_layout.nb_channels;
 
 	if ((err = av_frame_make_writable(h->frame)) < 0) {
 		return err;
@@ -241,7 +246,10 @@ func (e *AACEncoder) Encode(pcm []float32) ([]byte, error) {
 		return []byte{}, nil
 	}
 	// A new slice, so callers own it (outBuf is reused next call).
-	return append(codec.BuildADTS(e.sampleRate, e.channels, n), e.outBuf[:n]...), nil
+	out := make([]byte, 7+n)
+	copy(out, codec.BuildADTS(e.sampleRate, e.channels, n))
+	copy(out[7:], e.outBuf[:n])
+	return out, nil
 }
 
 // Delay returns how many samples per channel the audio in an encoded frame

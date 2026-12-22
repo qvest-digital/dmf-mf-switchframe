@@ -54,6 +54,11 @@ static int avaacdec_decode(avaacdec_t* h, uint8_t* aac_data, int aac_size,
 	*samples = 0;
 	*channels = 0;
 
+	// Decode racing Close finds the handle already freed.
+	if (!h->ctx || !h->frame || !h->pkt) {
+		return AVERROR(EINVAL);
+	}
+
 	// Without pkt->buf the decoder copies the data, so no reference to the
 	// caller's memory outlives this call.
 	h->pkt->data = aac_data;
@@ -97,7 +102,8 @@ static int avaacdec_decode(avaacdec_t* h, uint8_t* aac_data, int aac_size,
 	av_frame_unref(h->frame);
 
 	// Frames left over from a packet holding several would make the decoder
-	// refuse the next one.
+	// refuse the next one. They are dropped: every caller passes one frame per
+	// call and expects one frame's samples back.
 	while (avcodec_receive_frame(h->ctx, h->frame) >= 0) {
 		av_frame_unref(h->frame);
 	}
