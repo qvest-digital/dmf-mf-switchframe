@@ -9,6 +9,12 @@ package audio
 #include <libavutil/samplefmt.h>
 #include <string.h>
 
+// AV_PROFILE_AAC_LOW was introduced in FFmpeg 6.1.
+// Older versions (e.g. Debian bookworm's libavcodec59) use FF_PROFILE_AAC_LOW.
+#ifndef AV_PROFILE_AAC_LOW
+#define AV_PROFILE_AAC_LOW FF_PROFILE_AAC_LOW
+#endif
+
 // avaacenc_t wraps the libavcodec AAC encoder and its reused frame and packet.
 typedef struct {
 	AVCodecContext* ctx;
